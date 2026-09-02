@@ -3,6 +3,10 @@
    Harmonious surfaces, smooth interactions, geometric balance
    ========================================================= */
 
+.backdrop {
+  display: none;
+}
+
 .sidebar {
   width: 234px;
   min-width: 234px;

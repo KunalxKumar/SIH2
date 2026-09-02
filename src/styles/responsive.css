@@ -240,14 +240,18 @@
 /* =========================================================
    AI ADVISOR CHAT HISTORY DRAWER
    ========================================================= */
+.chat-history-overlay {
+  display: none;
+}
+
 .chat-history {
   display: flex;
   flex-direction: column;
   position: fixed;
   right: -100%;
-  top: 72px;
+  top: 66px;
   width: 290px;
-  height: calc(100vh - 72px);
+  height: calc(100vh - 66px);
   z-index: 1000;
   transition: right 0.28s var(--spring-smooth);
   border-radius: 0;
@@ -262,9 +266,10 @@
 }
 
 .chat-history-overlay.show {
+  display: block;
   position: fixed;
   inset: 0;
-  top: 72px;
+  top: 66px;
   background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(4px);
   z-index: 999;

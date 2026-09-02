@@ -12,6 +12,22 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Custom Sleek Dark Scrollbars (Windows/WebKit) */
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 4px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-dark);
+}
+
 /* =========================================================
    UNIVERSAL SVG ICON VISIBILITY & CRISP COHESION
    Guarantees iconsax-react paths render in React 19 without disappearing

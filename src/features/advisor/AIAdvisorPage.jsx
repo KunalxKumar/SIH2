@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Cpu, MessageText, Microphone2, Send2 } from "iconsax-react";
+import { playSnick } from "../../utils/sound";
 
 export function AIAdvisorPage({ location, isHistoryOpen, setIsHistoryOpen }) {
   const [messages, setMessages] = useState([
@@ -15,6 +16,7 @@ export function AIAdvisorPage({ location, isHistoryOpen, setIsHistoryOpen }) {
     event.preventDefault();
     if (!input.trim()) return;
 
+    playSnick(1100);
     const text = input.trim();
     setMessages((currentMessages) => [
       ...currentMessages,
@@ -35,8 +37,8 @@ export function AIAdvisorPage({ location, isHistoryOpen, setIsHistoryOpen }) {
   ];
 
   return (
-    <div className="page">
-      {/* INTRO - Hidden on Mobile */}
+    <div className="page ai-page">
+      {/* INTRO */}
       <div className="intro intro-desktop-only">
         <div>
           <small>DECISION SUPPORT</small>
@@ -53,32 +55,39 @@ export function AIAdvisorPage({ location, isHistoryOpen, setIsHistoryOpen }) {
         </div>
       </div>
 
-      <div className="ai-layout">
-        {/* PREVIOUS CHATS SIDEBAR */}
-        <div
-          className={`chat-history-overlay ${isHistoryOpen ? "show" : ""}`}
-          onClick={() => setIsHistoryOpen(false)}
-        />
-        <aside className={`card chat-history ${isHistoryOpen ? "open" : ""}`}>
-          <div className="history-head">
-            <h3>Previous Chats</h3>
-          </div>
-          <div className="history-list">
-            {[
-              "Rainfall near Dehradun",
-              "Flood risks next week",
-              "Farming advice for wheat",
-              "Is the road to Mussoorie open?",
-            ].map((chat, i) => (
-              <button key={i} className="history-item">
-                <MessageText size={16} variant="TwoTone" />
-                <span>{chat}</span>
-              </button>
-            ))}
-          </div>
-        </aside>
+      {/* PREVIOUS CHATS DRAWER & OVERLAY */}
+      <div
+        className={`chat-history-overlay ${isHistoryOpen ? "show" : ""}`}
+        onClick={() => setIsHistoryOpen(false)}
+      />
+      <aside className={`card chat-history ${isHistoryOpen ? "open" : ""}`}>
+        <div className="history-head">
+          <h3>Previous Chats</h3>
+        </div>
+        <div className="history-list">
+          {[
+            "Rainfall near Dehradun",
+            "Flood risks next week",
+            "Farming advice for wheat",
+            "Is the road to Mussoorie open?",
+          ].map((chat, i) => (
+            <button
+              key={i}
+              className="history-item"
+              onClick={() => {
+                playSnick(900);
+                setIsHistoryOpen(false);
+              }}
+            >
+              <MessageText size={16} variant="TwoTone" />
+              <span>{chat}</span>
+            </button>
+          ))}
+        </div>
+      </aside>
 
-        {/* CHAT */}
+      {/* MAIN CHAT CONVERSATION CONTAINER */}
+      <div className="ai-layout">
         <section className="card chat">
           <div className="chat-head">
             <div className="ai-icon big">
