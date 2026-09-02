@@ -7,10 +7,12 @@ import {
   Cpu,
   Activity,
   Setting2,
+  ArrowLeft2,
+  ArrowRight2,
 } from "iconsax-react";
 import { playSnick } from "../../utils/sound";
 
-export function Sidebar({ active, setActive, open, setOpen }) {
+export function Sidebar({ active, setActive, open, setOpen, collapsed, onToggleCollapse }) {
   const items = [
     ["overview", "Overview", Radar],
     ["risk", "Risk Map", Radar2],
@@ -30,16 +32,30 @@ export function Sidebar({ active, setActive, open, setOpen }) {
         aria-label="Close menu"
       />
 
-      <aside className={`sidebar ${open ? "open" : ""}`}>
-        {/* BRAND */}
+      <aside className={`sidebar ${open ? "open" : ""} ${collapsed ? "collapsed" : ""}`}>
+        {/* BRAND & COLLAPSE TOGGLE */}
         <div className="brand">
-          <div className="brand-mark">
+          <div className="brand-mark" title="WeatherGPT">
             <CloudSunny size={22} variant="TwoTone" />
           </div>
-          <div>
+          <div className="brand-text">
             <strong>WeatherGPT</strong>
             <span>Disaster Intelligence</span>
           </div>
+
+          <button
+            type="button"
+            className="sidebar-collapse-btn"
+            onClick={onToggleCollapse}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {collapsed ? (
+              <ArrowRight2 size={16} variant="TwoTone" />
+            ) : (
+              <ArrowLeft2 size={16} variant="TwoTone" />
+            )}
+          </button>
         </div>
 
         {/* SECTION TITLE */}
@@ -51,6 +67,7 @@ export function Sidebar({ active, setActive, open, setOpen }) {
             <button
               key={id}
               className={`nav ${active === id ? "active" : ""}`}
+              title={collapsed ? label : undefined}
               onClick={() => {
                 playSnick(960);
                 setActive(id);
@@ -58,7 +75,7 @@ export function Sidebar({ active, setActive, open, setOpen }) {
               }}
             >
               <Icon size={19} variant="TwoTone" />
-              <span>{label}</span>
+              <span className="nav-label">{label}</span>
               {id === "alerts" && <b>2</b>}
             </button>
           ))}
@@ -69,22 +86,23 @@ export function Sidebar({ active, setActive, open, setOpen }) {
         {/* SETTINGS */}
         <button
           className={`nav ${active === "settings" ? "active" : ""}`}
+          title={collapsed ? "Settings" : undefined}
           onClick={() => {
             setActive("settings");
             setOpen(false);
           }}
         >
           <Setting2 size={19} variant="TwoTone" />
-          <span>Settings</span>
+          <span className="nav-label">Settings</span>
         </button>
 
         {/* SYSTEM STATUS */}
-        <div className="system">
-          <span>
-            <i />
-            Systems online
+        <div className="system" title={collapsed ? "Systems online - Live data ready" : undefined}>
+          <span className="system-status-indicator">
+            <i className="system-dot" />
+            <strong className="system-title">Systems online</strong>
           </span>
-          <small>Live data connection ready</small>
+          <small className="system-desc">Live data connection ready</small>
         </div>
       </aside>
     </>

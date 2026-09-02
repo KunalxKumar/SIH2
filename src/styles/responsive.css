@@ -73,6 +73,10 @@
     place-items: center;
   }
 
+  .collapse-toggle {
+    display: none !important;
+  }
+
   .topbar {
     height: 60px !important;
     padding: 0 14px !important;

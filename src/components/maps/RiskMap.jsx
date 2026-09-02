@@ -34,17 +34,19 @@ export function RiskMap({ location, risks, large = false }) {
         <MapController position={position} />
 
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          subdomains="abcd"
+          maxZoom={19}
         />
 
         <Circle
           center={position}
           radius={isHighRisk ? 15000 : 9000}
           pathOptions={{
-            color: isHighRisk ? "#b84c46" : "#b58b34",
-            fillColor: isHighRisk ? "#d66a5e" : "#d9b65b",
-            fillOpacity: 0.1,
+            color: isHighRisk ? "#FF3B30" : "#FFCC00",
+            fillColor: isHighRisk ? "#FF3B30" : "#FFCC00",
+            fillOpacity: 0.16,
             weight: 2,
           }}
         />

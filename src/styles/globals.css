@@ -96,7 +96,10 @@ button:active:not(:disabled) {
 .app main {
   flex: 1;
   min-width: 0;
+  height: 100vh;
   position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* =========================================================

@@ -17,6 +17,8 @@ export function Topbar({
   active,
   location,
   onToggleHistory,
+  collapsed,
+  onToggleCollapse,
 }) {
   const [showLocMenu, setShowLocMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -41,13 +43,23 @@ export function Topbar({
 
   return (
     <header className="topbar">
-      {/* MOBILE MENU */}
+      {/* MOBILE MENU BUTTON */}
       <button
         className="mobile-menu"
         onClick={onMenu}
         aria-label="Toggle navigation menu"
       >
         <HambergerMenu size={20} variant="TwoTone" />
+      </button>
+
+      {/* DESKTOP SIDEBAR COLLAPSE TOGGLE BUTTON */}
+      <button
+        className="collapse-toggle"
+        onClick={onToggleCollapse}
+        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+      >
+        <HambergerMenu size={18} variant="TwoTone" />
       </button>
 
       {/* DYNAMIC MIDDLE CONTENT */}
@@ -204,7 +216,8 @@ export function Topbar({
                     padding: "12px 14px",
                     borderBottom: "1px solid var(--line)",
                     fontSize: "11px",
-                    color: "var(--muted)",
+                    color: "var(--ink-secondary)",
+                    lineHeight: "1.5",
                     display: "flex",
                     gap: "10px",
                     alignItems: "flex-start",
@@ -212,7 +225,7 @@ export function Topbar({
                 >
                   <Danger size={16} variant="TwoTone" style={{ color: "var(--bauhaus-red)", flexShrink: 0, marginTop: "2px" }} />
                   <span>
-                    <strong style={{ color: "#ffffff" }}>Heavy Rainfall Alert:</strong> Expected 45mm rain
+                    <strong style={{ color: "#ffffff", display: "block", marginBottom: "2px" }}>Heavy Rainfall Alert</strong> Expected 45mm rain
                     over the next 6 hours in {location?.name}.
                   </span>
                 </li>
@@ -221,7 +234,8 @@ export function Topbar({
                     padding: "12px 14px",
                     borderBottom: "1px solid var(--line)",
                     fontSize: "11px",
-                    color: "var(--muted)",
+                    color: "var(--ink-secondary)",
+                    lineHeight: "1.5",
                     display: "flex",
                     gap: "10px",
                     alignItems: "flex-start",
@@ -229,7 +243,7 @@ export function Topbar({
                 >
                   <TrendDown size={16} variant="TwoTone" style={{ color: "var(--bauhaus-yellow)", flexShrink: 0, marginTop: "2px" }} />
                   <span>
-                    <strong style={{ color: "#ffffff" }}>Temperature Drop:</strong> Nightly lows dropping to
+                    <strong style={{ color: "#ffffff", display: "block", marginBottom: "2px" }}>Temperature Drop</strong> Nightly lows dropping to
                     12°C. Protect sensitive crops.
                   </span>
                 </li>
@@ -237,7 +251,8 @@ export function Topbar({
                   style={{
                     padding: "12px 14px",
                     fontSize: "11px",
-                    color: "var(--muted)",
+                    color: "var(--ink-secondary)",
+                    lineHeight: "1.5",
                     display: "flex",
                     gap: "10px",
                     alignItems: "flex-start",
@@ -245,7 +260,7 @@ export function Topbar({
                 >
                   <Wind2 size={16} variant="TwoTone" style={{ color: "var(--bauhaus-blue)", flexShrink: 0, marginTop: "2px" }} />
                   <span>
-                    <strong style={{ color: "#ffffff" }}>Wind Advisory:</strong> High winds up to 25km/h
+                    <strong style={{ color: "#ffffff", display: "block", marginBottom: "2px" }}>Wind Advisory</strong> High winds up to 25km/h
                     expected tomorrow morning.
                   </span>
                 </li>

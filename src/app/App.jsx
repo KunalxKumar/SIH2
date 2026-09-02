@@ -15,6 +15,23 @@ export default function App() {
   const [active, setActive] = useState("ai");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("weathergpt_sidebar_collapsed") === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  function toggleCollapsed() {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("weathergpt_sidebar_collapsed", String(next));
+      } catch {}
+      return next;
+    });
+  }
 
   const {
     location,
@@ -69,6 +86,8 @@ export default function App() {
       gpsLoading={gpsLoading}
       isHistoryOpen={isHistoryOpen}
       setIsHistoryOpen={setIsHistoryOpen}
+      collapsed={collapsed}
+      onToggleCollapse={toggleCollapsed}
     >
       {pages[active] || <SettingsPage />}
     </AppLayout>

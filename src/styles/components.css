@@ -90,9 +90,9 @@
 
 /* --- PAGE CONTAINER & INTRO --- */
 .page {
-  max-width: 1360px;
+  max-width: 1640px;
   margin: 0 auto;
-  padding: 28px 32px 60px;
+  padding: 28px 32px 80px;
 }
 .intro {
   display: flex;
@@ -219,10 +219,10 @@
   z-index: 1;
 }
 .large-map {
-  height: 560px;
+  height: 480px;
 }
 .large-map .map-shell {
-  height: 495px;
+  height: 415px;
 }
 .map-legend {
   position: absolute;
@@ -737,26 +737,45 @@
 /* --- ANALYSIS GRID --- */
 .analysis-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-top: 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
 }
 .analysis {
-  padding: 20px;
+  padding: 24px;
   display: flex;
-  gap: 14px;
+  gap: 16px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.analysis .risk-icon {
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+.analysis > div {
+  min-width: 0;
+  flex: 1;
+}
+.analysis small {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  display: block;
 }
 .analysis h3 {
-  margin: 4px 0;
-  font-size: 22px;
+  margin: 6px 0 8px;
+  font-size: 26px;
   font-weight: 800;
   color: #ffffff;
+  letter-spacing: -0.02em;
 }
 .analysis p {
   margin: 0;
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.5;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+  word-break: break-word;
 }
 
 /* --- ALERTS PAGE --- */
@@ -1441,17 +1460,33 @@
   font-weight: 600;
 }
 .setting select {
-  border: 1px solid var(--line);
-  background: var(--bg-surface-raised);
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg-surface-raised);
   border-radius: 6px;
-  padding: 7px 12px;
+  padding: 8px 34px 8px 12px;
   font-size: 12px;
   font-weight: 600;
   color: #ffffff;
   box-shadow: var(--shadow-25d-sm);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.setting select:hover {
+  border-color: var(--bauhaus-blue);
+  background-color: var(--bg-surface-hover);
 }
 .setting select:focus {
-  outline: 2px solid var(--bauhaus-blue);
+  outline: none;
+  border-color: var(--bauhaus-blue);
+  box-shadow: 0 0 0 2px rgba(46, 104, 255, 0.35);
+}
+.setting select option {
+  background: #17181D;
+  color: #ffffff;
 }
 .toggle {
   width: 46px;

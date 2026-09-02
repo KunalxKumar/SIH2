@@ -13,16 +13,20 @@ export function AppLayout({
   gpsLoading,
   isHistoryOpen,
   setIsHistoryOpen,
+  collapsed,
+  onToggleCollapse,
   children,
 }) {
   return (
-    <div className="app">
+    <div className={`app ${collapsed ? "sidebar-collapsed" : ""}`}>
       {/* SIDEBAR */}
       <Sidebar
         active={active}
         setActive={setActive}
         open={mobileOpen}
         setOpen={setMobileOpen}
+        collapsed={collapsed}
+        onToggleCollapse={onToggleCollapse}
       />
 
       {/* MAIN CONTENT */}
@@ -34,6 +38,8 @@ export function AppLayout({
           active={active}
           location={location}
           onToggleHistory={() => setIsHistoryOpen(!isHistoryOpen)}
+          collapsed={collapsed}
+          onToggleCollapse={onToggleCollapse}
         />
 
         {/* GPS TELEMETRY 2.5D ANIMATED LOADER */}
