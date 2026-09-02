@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   HambergerMenu,
   MessageText,
@@ -19,6 +20,7 @@ export function Topbar({
   onToggleHistory,
   collapsed,
   onToggleCollapse,
+  onSelectPage,
 }) {
   const [showLocMenu, setShowLocMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -63,15 +65,7 @@ export function Topbar({
       </button>
 
       {/* DYNAMIC MIDDLE CONTENT */}
-      {active === "ai" ? (
-        <div className="topbar-title">
-          <h2 style={{ fontSize: "18px", margin: 0, fontWeight: 600 }}>
-            AI Advisor
-          </h2>
-        </div>
-      ) : (
-        <SearchBar onSelectLocation={onSelectLocation} />
-      )}
+      <SearchBar onSelectLocation={onSelectLocation} onSelectPage={onSelectPage} />
 
       {/* RIGHT SIDE */}
       <div className="top-right">
@@ -115,8 +109,12 @@ export function Topbar({
             {locCode}
           </button>
 
+          <AnimatePresence>
           {showLocMenu && (
-            <div
+            <motion.div
+              initial={{ opacity: 0, y: -6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.16 }}
               style={{
                 position: "absolute",
                 top: "100%",
@@ -163,8 +161,9 @@ export function Topbar({
                 />
                 Use my location
               </button>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </div>
 
         <span className="gps-status">
@@ -182,8 +181,12 @@ export function Topbar({
             <i />
           </button>
 
+          <AnimatePresence>
           {showNotifications && (
-            <div
+            <motion.div
+              initial={{ opacity: 0, y: -6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.16 }}
               style={{
                 position: "absolute",
                 top: "100%",
@@ -265,8 +268,9 @@ export function Topbar({
                   </span>
                 </li>
               </ul>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </div>
       </div>
     </header>

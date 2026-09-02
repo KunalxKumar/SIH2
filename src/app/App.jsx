@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { AppLayout } from "../components/layout/AppLayout";
 import { LoginPage } from "../features/auth/LoginPage";
 import { OverviewPage } from "../features/overview/OverviewPage";
@@ -107,8 +108,20 @@ export default function App() {
       setIsHistoryOpen={setIsHistoryOpen}
       collapsed={collapsed}
       onToggleCollapse={toggleCollapsed}
+      onSelectPage={setActive}
     >
-      {pages[active] || <SettingsPage />}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={active}
+          className="page-transition"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+        >
+          {pages[active] || <SettingsPage />}
+        </motion.div>
+      </AnimatePresence>
     </AppLayout>
   );
 }

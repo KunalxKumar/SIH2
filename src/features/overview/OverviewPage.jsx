@@ -61,7 +61,7 @@ export function OverviewPage({ location, data, setActive }) {
             <div><small className="eyebrow">AI SITUATION BRIEF</small><h2>{primaryRisk.name} risk is increasing</h2></div>
             <Cpu size={19} variant="TwoTone" />
           </div>
-          <p>{primaryRisk.detail}. Current rainfall probability is {data.weather.rainfall}% and humidity is {data.weather.humidity}%, so exposed areas need closer monitoring.</p>
+          <p>{primaryRisk.name} risk is elevated. Rain probability is {data.weather.rainfall}% and humidity is {data.weather.humidity}%.</p>
           <div className="brief-data">
             <span><b>{primaryRisk.score}/100</b><small>RISK</small></span>
             <span><b>{data.weather.rainfall}%</b><small>RAIN PROBABILITY</small></span>

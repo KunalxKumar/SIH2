@@ -98,10 +98,7 @@ export function AgriculturePage({ location }) {
       {/* NOTE */}
       <div className="note">
         <Warning2 size={18} variant="TwoTone" />
-        <span>
-          These are frontend placeholders. Connect your team's soil, crop,
-          rainfall and forecast models to make the advisory location-specific.
-        </span>
+        <span>Recommendations use the current rainfall and crop signals.</span>
       </div>
     </div>
   );

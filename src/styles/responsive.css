@@ -162,6 +162,17 @@
     gap: 18px;
   }
 
+  .risk-summary-grid .analysis {
+    grid-template-columns: 34px 1fr auto;
+    gap: 10px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .risk-detail {
+    padding-left: 44px;
+  }
+
   .decision-strip {
     align-items: flex-start;
     flex-wrap: wrap;

@@ -15,6 +15,7 @@ export function AppLayout({
   setIsHistoryOpen,
   collapsed,
   onToggleCollapse,
+  onSelectPage,
   children,
 }) {
   return (
@@ -26,7 +27,7 @@ export function AppLayout({
         open={mobileOpen}
         setOpen={setMobileOpen}
         collapsed={collapsed}
-        onToggleCollapse={onToggleCollapse}
+        onSelectPage={onSelectPage}
       />
 
       {/* MAIN CONTENT */}
@@ -40,6 +41,7 @@ export function AppLayout({
           onToggleHistory={() => setIsHistoryOpen(!isHistoryOpen)}
           collapsed={collapsed}
           onToggleCollapse={onToggleCollapse}
+          onSelectPage={onSelectPage}
         />
 
         {/* GPS TELEMETRY 2.5D ANIMATED LOADER */}

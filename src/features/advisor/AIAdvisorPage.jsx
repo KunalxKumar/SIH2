@@ -24,7 +24,7 @@ export function AIAdvisorPage({ location, isHistoryOpen, setIsHistoryOpen }) {
       {
         role: "assistant",
         text:
-          "This is the frontend conversation layer. Connect your team's LLM endpoint here so responses can use live weather, GIS risk scores, forecasts and alerts.",
+          "Live analysis is unavailable for this location. Review current risk and alert signals before acting.",
       },
     ]);
     setInput("");

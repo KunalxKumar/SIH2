@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from "react-leaflet";
 import L from "leaflet";
-import { Global } from "iconsax-react";
 
 const markerIcon = L.divIcon({
   className: "location-marker",
@@ -43,8 +42,8 @@ export function RiskMap({ location, risks, large = false }) {
           center={position}
           radius={isHighRisk ? 15000 : 9000}
           pathOptions={{
-            color: isHighRisk ? "#FF3B30" : "#FFCC00",
-            fillColor: isHighRisk ? "#FF3B30" : "#FFCC00",
+            color: isHighRisk ? "var(--risk-high)" : "var(--risk-moderate)",
+            fillColor: isHighRisk ? "var(--risk-high)" : "var(--risk-moderate)",
             fillOpacity: 0.16,
             weight: 2,
           }}
@@ -75,11 +74,6 @@ export function RiskMap({ location, risks, large = false }) {
         </span>
       </div>
 
-      {/* GIS LABEL */}
-      <div className="map-badge">
-        <Global size={14} variant="TwoTone" />
-        GIS risk layer
-      </div>
     </div>
   );
 }

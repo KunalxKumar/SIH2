@@ -534,6 +534,32 @@
 .situation-brief { padding-bottom: 20px; }.situation-brief > p { margin: 20px; color: var(--text-secondary); font-size: 14px; line-height: 1.7; }.brief-data { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 20px 20px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }.brief-data span { padding: 14px 0; border-right: 1px solid var(--border); }.brief-data span:last-child { border-right: 0; padding-left: 14px; }.brief-data b, .brief-data small { display: block; }.brief-data b { color: var(--text); font-family: var(--font-data); font-size: 16px; }.brief-data small { margin-top: 5px; color: var(--text-muted); font-family: var(--font-data); font-size: 9px; }.situation-brief .text-action { margin-left: 20px; }
 .decision-strip { display: flex; align-items: center; gap: 14px; margin-top: 24px; padding: 16px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }.decision-strip > svg { color: var(--primary); }.decision-strip div { flex: 1; }.decision-strip strong { display: block; margin-top: 5px; color: var(--text); font-family: var(--font-display); font-size: 14px; }
 
+.risk-summary-head { margin: 28px 0 12px; color: var(--text-muted); font-family: var(--font-data); font-size: 10px; letter-spacing: 0.14em; }
+.risk-summary-grid { display: grid; grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--border); }
+.risk-summary-grid .analysis { position: relative; width: 100%; min-height: 76px; padding: 16px 20px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 16px; text-align: left; cursor: pointer; }
+.risk-summary-grid .analysis:hover, .risk-summary-grid .analysis.selected { background: var(--surface-hover); }
+.risk-summary-grid .analysis .risk-icon { margin: 0; width: 32px; height: 32px; border-radius: 2px; }
+.risk-summary-grid .analysis h3 { margin: 4px 0 2px; color: var(--text); font-family: var(--font-data); font-size: 20px; }
+.risk-summary-grid .analysis > div:nth-child(2) { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+.risk-summary-grid .analysis > div:nth-child(2) small { width: 100%; color: var(--text-secondary); font-family: var(--font-data); font-size: 10px; letter-spacing: 0.08em; }
+.risk-detail { grid-column: 1 / -1; margin-top: 8px; padding: 14px 0 0 58px; border-top: 1px solid var(--border); }
+.risk-detail p { margin: 7px 0; color: var(--text-secondary); font-size: 12px; }
+.risk-detail > span { display: inline-flex; align-items: center; gap: 5px; color: var(--primary); font-family: var(--font-data); font-size: 10px; text-transform: uppercase; }
+
+/* cmdk palette */
+[data-cmdk-overlay] { position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, 0.72); }
+[data-cmdk-dialog] { position: fixed; z-index: 201; top: 15vh; left: 50%; width: min(620px, calc(100vw - 28px)); transform: translateX(-50%); overflow: hidden; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface); box-shadow: var(--shadow-dropdown); animation: command-open 160ms var(--ease-out); }
+[data-cmdk-input] { width: 100%; height: 54px; padding: 0 18px; border: 0; border-bottom: 1px solid var(--border); outline: 0; background: var(--surface); color: var(--text); font-family: var(--font-data); font-size: 13px; }
+[data-cmdk-input]::placeholder { color: var(--text-muted); }
+[data-cmdk-list] { max-height: 360px; overflow-y: auto; padding: 8px; }
+[data-cmdk-group-heading] { padding: 10px 10px 6px; color: var(--text-muted); font-family: var(--font-data); font-size: 9px; letter-spacing: 0.12em; }
+[data-cmdk-item] { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 8px 10px; border-radius: 2px; color: var(--text-secondary); font-size: 13px; cursor: pointer; }
+[data-cmdk-item][aria-selected="true"] { background: var(--surface-hover); color: var(--text); }
+[data-cmdk-item] svg { color: var(--primary); }
+[data-cmdk-item] span { min-width: 0; }.search-wrap [data-cmdk-item] small { display: block; overflow: hidden; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
+[data-cmdk-empty], [data-cmdk-loading] { padding: 20px 10px; color: var(--text-muted); font-family: var(--font-data); font-size: 11px; }
+@keyframes command-open { from { opacity: 0; transform: translate(-50%, -6px) scale(0.98); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+
 .location-marker {
   background: transparent !important;
   border: 0 !important;

@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Location, Global } from "iconsax-react";
+import { Location, ArrowRight2 } from "iconsax-react";
 import { RiskMap } from "../../components/maps/RiskMap";
 
 export function RiskPage({ location, risks }) {
   const [layer, setLayer] = useState("Risk");
+  const [selectedRisk, setSelectedRisk] = useState(null);
 
   const layers = ["Risk", "Rainfall", "Terrain", "Exposure"];
 
@@ -13,16 +14,10 @@ export function RiskPage({ location, risks }) {
         <div>
           <small>GIS DECISION SUPPORT</small>
           <h1>Risk map</h1>
-          <p>
-            Combine location, terrain and forecast signals to understand where
-            hazards may intensify.
-          </p>
+          <p>{location.name} · Live environmental risk</p>
         </div>
 
-        <div className="location-pill">
-          <Location size={16} variant="TwoTone" />
-          {location.name}
-        </div>
+        <div className="location-pill"><Location size={16} variant="TwoTone" />{location.name} · LIVE</div>
       </div>
 
       {/* MAP TABS */}
@@ -40,28 +35,16 @@ export function RiskPage({ location, risks }) {
 
       {/* LARGE MAP */}
       <section className="card large-map">
-        <div className="card-head">
-          <div>
-            <small>ACTIVE LAYER</small>
-            <h2>{layer} intelligence</h2>
-          </div>
-
-          <span className="chip">
-            <Global size={14} variant="TwoTone" />
-            GIS
-          </span>
-        </div>
-
         <RiskMap location={location} risks={risks} large />
       </section>
 
-      {/* RISK ANALYSIS */}
-      <div className="analysis-grid">
+      <div className="risk-summary-head"><small>RISK SUMMARY</small></div>
+      <div className="analysis-grid risk-summary-grid">
         {risks.map((risk) => {
           const Icon = risk.icon;
 
           return (
-            <div className="card analysis" key={risk.name}>
+            <button className={`card analysis ${selectedRisk?.name === risk.name ? "selected" : ""}`} key={risk.name} onClick={() => setSelectedRisk(selectedRisk?.name === risk.name ? null : risk)}>
               <div className={`risk-icon ${risk.level.toLowerCase()}`}>
                 <Icon size={20} variant="TwoTone" />
               </div>
@@ -69,13 +52,10 @@ export function RiskPage({ location, risks }) {
               <div>
                 <small>{risk.name.toUpperCase()}</small>
                 <h3>{risk.score}/100</h3>
-                <p>
-                  {risk.detail}. Your backend can calculate this using rainfall
-                  intensity, slope, soil moisture, land cover, drainage and
-                  exposure.
-                </p>
+                <b className={`risk-level ${risk.level.toLowerCase()}`}>{risk.level}</b>
               </div>
-            </div>
+              {selectedRisk?.name === risk.name && <div className="risk-detail"><small>SELECTED RISK</small><span>View analysis <ArrowRight2 size={14} variant="TwoTone" /></span></div>}
+            </button>
           );
         })}
       </div>

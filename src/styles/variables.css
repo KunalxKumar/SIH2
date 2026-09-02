@@ -23,7 +23,7 @@
   /* ── Borders ── */
   --border: #1C1C1C;
   --border-strong: #292929;
-  --border-focus: #FF6901;
+  --border-focus: #48C78E;
 
   /* ── Text ── */
   --text: #F2F2F0;
@@ -32,17 +32,17 @@
   --text-inverse: #080808;
 
   /* ── Primary (dark natural green) ── */
-  --primary: #FF6901;
-  --primary-hover: #FF8128;
-  --primary-active: #D95400;
-  --primary-subtle: rgba(255, 105, 1, 0.12);
-  --primary-subtle-hover: rgba(255, 105, 1, 0.2);
-  --accent: #FF6901;
+  --primary: #48C78E;
+  --primary-hover: #63D9A3;
+  --primary-active: #35AC78;
+  --primary-subtle: rgba(72, 199, 142, 0.12);
+  --primary-subtle-hover: rgba(72, 199, 142, 0.2);
+  --accent: #48C78E;
 
   /* ── Info (restrained blue for weather) ── */
-  --info: #8AA6B8;
-  --info-subtle: rgba(138, 166, 184, 0.12);
-  --info-text: #B6CBD7;
+  --info: #5B9CFF;
+  --info-subtle: rgba(91, 156, 255, 0.12);
+  --info-text: #9BC2FF;
 
   /* ── Risk levels ── */
   --risk-low: #4ADE80;
@@ -102,8 +102,8 @@
   --duration-normal: 200ms;
 
   /* ── Layout ── */
-  --sidebar-width: 240px;
-  --sidebar-collapsed: 64px;
+  --sidebar-width: 224px;
+  --sidebar-collapsed: 72px;
   --topbar-height: 56px;
   --page-max-width: 1280px;
   --font-display: "Archivo", "Inter", sans-serif;
@@ -131,23 +131,23 @@ html[data-theme="dark"] {
 
   --border: #1C1C1C;
   --border-strong: #292929;
-  --border-focus: #FF6901;
+  --border-focus: #48C78E;
 
   --text: #F2F2F0;
   --text-secondary: #A0A09D;
   --text-muted: #666664;
   --text-inverse: #080808;
 
-  --primary: #FF6901;
-  --primary-hover: #FF8128;
-  --primary-active: #D95400;
-  --primary-subtle: rgba(255, 105, 1, 0.12);
-  --primary-subtle-hover: rgba(255, 105, 1, 0.2);
-  --accent: #FF6901;
+  --primary: #48C78E;
+  --primary-hover: #63D9A3;
+  --primary-active: #35AC78;
+  --primary-subtle: rgba(72, 199, 142, 0.12);
+  --primary-subtle-hover: rgba(72, 199, 142, 0.2);
+  --accent: #48C78E;
 
-  --info: #8AA6B8;
-  --info-subtle: rgba(138, 166, 184, 0.12);
-  --info-text: #B6CBD7;
+  --info: #5B9CFF;
+  --info-subtle: rgba(91, 156, 255, 0.12);
+  --info-text: #9BC2FF;
 
   --risk-low: #4ADE80;
   --risk-low-bg: rgba(74, 222, 128, 0.12);

@@ -12,7 +12,7 @@ export function RiskCards({ risks, primaryRisk }) {
         <article className={`primary-risk ${primaryRisk.level.toLowerCase()}`}>
           <div className="risk-primary-copy"><small className="eyebrow">PRIMARY HAZARD</small><h3>{primaryRisk.name}</h3><span className={`risk-level ${primaryRisk.level.toLowerCase()}`}>{primaryRisk.level}</span></div>
           <div className="primary-score"><strong>{primaryRisk.score}</strong><span>/100</span></div>
-          <div className="risk-trend">↑ increasing · <span>{primaryRisk.detail}</span></div>
+          <div className="risk-trend">↑ increasing</div>
           <div className="risk-bar"><i style={{ width: `${primaryRisk.score}%` }} /></div>
         </article>
         <div className="secondary-risks">

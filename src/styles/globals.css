@@ -107,6 +107,10 @@ a:focus-visible {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  [data-cmdk-dialog] { animation: none; }
+}
+
 /* ── Utility keyframes ── */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(4px); }
