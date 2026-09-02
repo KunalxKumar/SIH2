@@ -135,7 +135,7 @@
   background: var(--bg-surface);
   color: #ffffff;
   border-radius: 8px;
-  padding: 9px 14px;
+  padding: 8px 14px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -143,12 +143,12 @@
   font-weight: 600;
   white-space: nowrap;
   box-shadow: var(--shadow-25d-sm);
-  transition: transform 0.18s var(--spring-snappy);
+  transition: background-color 0.18s ease, border-color 0.18s ease;
 }
 .location-pill:hover,
 .ai-location:hover {
-  transform: translateY(-2px);
   background: var(--bg-surface-raised);
+  border-color: var(--line-strong);
 }
 .location-pill svg,
 .ai-location svg {
@@ -165,14 +165,13 @@
   box-shadow: var(--shadow-25d-card);
   overflow: hidden;
   transition:
-    transform 0.22s var(--spring-smooth),
-    box-shadow 0.22s var(--spring-smooth),
-    border-color 0.22s ease;
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 .card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-25d-card-hover);
   border-color: var(--line-strong);
+  box-shadow: var(--shadow-25d-card-hover);
 }
 .overview-grid {
   display: grid;
@@ -377,12 +376,11 @@
   border-radius: 6px;
   box-shadow: var(--shadow-25d-sm);
   transition:
-    transform 0.15s var(--spring-snappy),
-    box-shadow 0.15s ease,
-    border-color 0.15s ease;
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 .section-head button:hover {
-  transform: translateY(-2px);
   background: var(--bg-surface-raised);
   border-color: var(--bauhaus-blue);
   color: var(--bauhaus-blue);
@@ -408,14 +406,13 @@
   padding: 18px;
   box-shadow: var(--shadow-25d-card);
   transition:
-    transform 0.2s var(--spring-snappy),
-    box-shadow 0.2s ease,
-    border-color 0.2s ease;
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 .risk-card:hover {
-  transform: translateY(-4px);
   border-color: var(--line-strong);
-  box-shadow: var(--shadow-25d-card-hover);
+  background: var(--bg-surface-raised);
 }
 .risk-icon {
   width: 44px;
@@ -617,21 +614,17 @@
   font-weight: 600;
   box-shadow: var(--shadow-25d-sm);
   transition:
-    transform 0.18s var(--spring-snappy),
     border-color 0.18s ease,
-    box-shadow 0.18s ease;
+    background-color 0.18s ease,
+    color 0.18s ease;
 }
 .advisor > button:hover {
-  transform: translateY(-2px);
   border-color: var(--bauhaus-blue);
+  background: var(--bg-surface-hover);
   color: #ffffff;
-  box-shadow: var(--shadow-25d-card-hover);
-}
-.advisor > button:hover svg:last-child {
-  transform: translateX(4px);
 }
 .advisor > button:active {
-  transform: translateY(2px) scale(0.98);
+  transform: translateY(1px);
 }
 .advisor > button span {
   flex: 1;
@@ -1273,24 +1266,22 @@
 }
 .prompts button {
   border: 1px solid var(--line);
-  background: var(--bg-surface-raised);
-  border-radius: 6px;
+  background: var(--bg-surface);
   color: var(--ink-secondary);
-  padding: 8px 14px;
+  border-radius: 6px;
+  padding: 8px 12px;
   font-size: 11px;
   font-weight: 600;
   box-shadow: var(--shadow-25d-sm);
   transition:
-    transform 0.15s var(--spring-snappy),
-    box-shadow 0.15s ease,
     border-color 0.15s ease,
+    background-color 0.15s ease,
     color 0.15s ease;
 }
 .prompts button:hover {
-  transform: translateY(-2px);
   border-color: var(--bauhaus-blue);
+  background: var(--bg-surface-raised);
   color: #ffffff;
-  box-shadow: 0 4px 10px rgba(46, 104, 255, 0.25);
 }
 .prompts button:active {
   transform: translateY(1px);
@@ -1305,16 +1296,13 @@
   padding: 4px;
   background: #121317;
   box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.5),
+    inset 0 1px 3px rgba(0, 0, 0, 0.5),
     0 1px 0 rgba(255, 255, 255, 0.05);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 .chat-input:focus-within {
   background: var(--bg-surface);
   border-color: var(--bauhaus-blue);
-  box-shadow:
-    0 0 0 2px rgba(46, 104, 255, 0.3),
-    inset 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 .chat-input input {
   flex: 1;
@@ -1338,12 +1326,12 @@
   border-radius: 6px;
   background: var(--bg-surface-raised);
   color: var(--muted);
-  box-shadow: 0 2px 0 #000000;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 .chat-input button:hover {
-  transform: translateY(-1px);
   color: #ffffff;
   background: var(--bg-surface-hover);
+  border-color: var(--line-strong);
 }
 .chat-input button:active {
   transform: translateY(1px);
@@ -1353,19 +1341,13 @@
   color: #ffffff;
   border: 1px solid var(--bauhaus-blue-depth);
   margin-left: 6px;
-  box-shadow:
-    0 3px 0 var(--bauhaus-blue-depth),
-    0 4px 12px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 .chat-input .send:hover {
-  transform: translateY(-1px);
-  box-shadow:
-    0 4px 0 var(--bauhaus-blue-depth),
-    0 6px 16px rgba(46, 104, 255, 0.4);
+  background: var(--bauhaus-blue-hover);
 }
 .chat-input .send:active {
-  transform: translateY(2px) scale(0.97);
-  box-shadow: 0 1px 0 var(--bauhaus-blue-depth);
+  transform: translateY(1px);
 }
 
 /* --- SETTINGS PAGE --- */
@@ -1542,3 +1524,48 @@
   color: var(--muted);
   margin-top: 1px;
 }
+
+/* =========================================================
+   JUICE - SNAPPY STAGGERED ENTRANCE & CONNECTED HARMONY
+   Sub-250ms cascade, 60fps GPU-accelerated, natural flow
+   ========================================================= */
+@keyframes juiceFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.intro {
+  animation: juiceFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.overview-grid > *:nth-child(1) {
+  animation: juiceFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) 0.03s backwards;
+}
+
+.overview-grid > *:nth-child(2) {
+  animation: juiceFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) 0.06s backwards;
+}
+
+.risk-grid > *:nth-child(1) {
+  animation: juiceFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) 0.08s backwards;
+}
+.risk-grid > *:nth-child(2) {
+  animation: juiceFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) 0.11s backwards;
+}
+.risk-grid > *:nth-child(3) {
+  animation: juiceFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) 0.14s backwards;
+}
+.risk-grid > *:nth-child(4) {
+  animation: juiceFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) 0.17s backwards;
+}
+
+.bottom-grid > * {
+  animation: juiceFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) 0.2s backwards;
+}
+

@@ -8,6 +8,7 @@ import {
   Activity,
   Setting2,
 } from "iconsax-react";
+import { playSnick } from "../../utils/sound";
 
 export function Sidebar({ active, setActive, open, setOpen }) {
   const items = [
@@ -51,6 +52,7 @@ export function Sidebar({ active, setActive, open, setOpen }) {
               key={id}
               className={`nav ${active === id ? "active" : ""}`}
               onClick={() => {
+                playSnick(960);
                 setActive(id);
                 setOpen(false);
               }}

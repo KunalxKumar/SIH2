@@ -1,16 +1,19 @@
 import { useState } from "react";
 import { Microphone2 } from "iconsax-react";
+import { playSnick, playPop } from "../../utils/sound";
 
 export function LoginPage({ onLogin }) {
   const [listening, setListening] = useState(false);
 
   function handleLogin() {
     if (listening) return;
+    playSnick(850);
     setListening(true);
     // Simulate speech detection delay
     setTimeout(() => {
+      playPop(640);
       onLogin();
-    }, 2500);
+    }, 2000);
   }
 
   return (

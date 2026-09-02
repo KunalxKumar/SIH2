@@ -13,28 +13,28 @@
   text-rendering: optimizeLegibility;
 
   /* =========================================================
-     BAUHAUS DARK COLOR PALETTE
-     Geometric clarity, deep architectural blacks, high contrast
+     BAUHAUS DARK - COHESIVE ARCHITECTURAL PALETTE
+     Connected surfaces, harmonious borders, high contrast
      ========================================================= */
-  --bg-canvas: #0F1014;
-  --bg-surface: #17181D;
-  --bg-surface-raised: #1F2128;
-  --bg-surface-hover: #272A34;
-  --bg-sidebar: #121317;
+  --bg-canvas: #0D0E12;
+  --bg-surface: #15161B;
+  --bg-surface-raised: #1C1D24;
+  --bg-surface-hover: #23252E;
+  --bg-sidebar: #101115;
 
-  --ink: #F8FAFC;
+  --ink: #FFFFFF;
   --ink-secondary: #E2E8F0;
   --muted: #94A3B8;
   --muted-dark: #64748B;
   
-  --line: #262933;
-  --line-strong: #383D4C;
+  --line: #22252E;
+  --line-strong: #2F3340;
   --line-focus: #2E68FF;
 
-  /* Primary Bauhaus Accents */
+  /* Bauhaus Primary Accents */
   --bauhaus-blue: #2E68FF;
-  --bauhaus-blue-hover: #1E56EC;
-  --bauhaus-blue-depth: #1338A1;
+  --bauhaus-blue-hover: #225BF0;
+  --bauhaus-blue-depth: #153EBA;
   --bauhaus-red: #FF3B30;
   --bauhaus-red-depth: #B91C1C;
   --bauhaus-yellow: #FFCC00;
@@ -48,49 +48,43 @@
   --background: var(--bg-canvas);
   --primary: var(--bauhaus-blue);
   --primary-hover: var(--bauhaus-blue-hover);
-  --primary-active: #0D2878;
+  --primary-active: #153EBA;
   --primary-depth: var(--bauhaus-blue-depth);
   --secondary: #38BDF8;
-  --soft-blue: #1A2234;
-  --soft-blue-hover: #222E46;
+  --soft-blue: rgba(46, 104, 255, 0.12);
+  --soft-blue-hover: rgba(46, 104, 255, 0.2);
   --green: var(--bauhaus-green);
   --green-depth: var(--bauhaus-green-depth);
   --green2: #22C55E;
-  --soft: rgba(16, 185, 129, 0.16);
+  --soft: rgba(16, 185, 129, 0.12);
   --red: var(--bauhaus-red);
   --red-depth: var(--bauhaus-red-depth);
   --amber: var(--bauhaus-yellow);
   --amber-depth: var(--bauhaus-yellow-depth);
 
   /* =========================================================
-     BAUHAUS 2.5D TACTILE DEPTH & GEOMETRIC SHADOW TOKENS
-     Crisp mechanical extrusions with high geometric contrast
+     SMOOTH CONNECTED DEPTH & SUBTLE BORDER ILLUMINATION
+     Connected structural unity instead of disjointed floating blocks
      ========================================================= */
-  --shadow-25d-sm: 0 2px 0 #090A0D, 0 4px 10px rgba(0, 0, 0, 0.5);
+  --shadow-25d-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-25d-card:
-    0 4px 0 #090A0D,
-    0 8px 24px -4px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 1px 3px rgba(0, 0, 0, 0.5),
+    0 4px 16px rgba(0, 0, 0, 0.3);
   --shadow-25d-card-hover:
-    0 6px 0 #090A0D,
-    0 14px 32px -4px rgba(0, 0, 0, 0.85),
-    0 0 0 1px rgba(46, 104, 255, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    0 2px 6px rgba(0, 0, 0, 0.6),
+    0 8px 24px rgba(0, 0, 0, 0.4);
   --shadow-25d-btn:
-    0 4px 0 var(--primary-depth),
-    0 6px 16px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    0 2px 0 var(--primary-depth),
+    0 4px 12px rgba(0, 0, 0, 0.4);
   --shadow-25d-btn-hover:
-    0 5px 0 var(--primary-depth),
-    0 10px 24px rgba(46, 104, 255, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    0 2px 0 var(--primary-depth),
+    0 6px 16px rgba(46, 104, 255, 0.3);
   --shadow-25d-btn-active:
     0 1px 0 var(--primary-depth),
-    0 2px 6px rgba(0, 0, 0, 0.7),
-    inset 0 2px 4px rgba(0, 0, 0, 0.5);
+    0 2px 4px rgba(0, 0, 0, 0.5);
 
-  /* Motion Curves */
-  --spring-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Refined, Smooth Motion Curves */
+  --spring-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
   --spring-smooth: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-tactile: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
