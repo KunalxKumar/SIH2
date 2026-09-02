@@ -1,0 +1,689 @@
+﻿@media (max-width: 1100px) {
+  .sidebar {
+    width: 210px;
+    min-width: 210px;
+  }
+  .topbar {
+    padding: 0 22px;
+  }
+  .page {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+  .risk-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .analysis-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 800px) {
+  .sidebar {
+    position: fixed;
+    left: -240px;
+    transition: left 0.22s ease;
+    box-shadow: 12px 0 30px rgba(0, 0, 0, 0.15);
+  }
+  .sidebar.open {
+    left: 0;
+  }
+  .backdrop.show {
+    display: block;
+    position: fixed;
+    inset: 0;
+    border: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 999;
+  }
+  .mobile-menu {
+    display: grid;
+    place-items: center;
+  }
+  .topbar {
+    height: 62px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .search-wrap {
+    flex: 1;
+  }
+  .search-go {
+    display: none;
+  }
+  .top-right {
+    gap: 5px;
+  }
+  .gps-status {
+    display: none;
+  }
+  .page {
+    padding: 20px 13px 38px;
+  }
+  .intro {
+    display: block;
+    margin-bottom: 18px;
+  }
+  .intro h1 {
+    font-size: 23px;
+  }
+  .intro p {
+    font-size: 11px;
+  }
+  .location-pill {
+    margin-top: 13px;
+    display: inline-flex;
+  }
+  .overview-grid,
+  .bottom-grid,
+  .farm-grid,
+  .alert-layout,
+  .ai-layout {
+    grid-template-columns: 1fr;
+  }
+  .risk-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .analysis-grid,
+  .crop-grid,
+  .metric-grid,
+  .settings {
+    grid-template-columns: 1fr;
+  }
+  .settings-card.wide {
+    grid-column: auto;
+  }
+  .insight-grid {
+    grid-template-columns: 1fr;
+  }
+  .ai-side {
+    grid-template-columns: 1fr;
+  }
+  .chat {
+    min-height: 570px;
+  }
+  .large-map {
+    height: 450px;
+  }
+  .large-map .map-shell {
+    height: 385px;
+  }
+}
+@media (max-width: 500px) {
+  .search input {
+    font-size: 11px;
+  }
+  /* .bell remains visible on mobile */
+  .intro h1 {
+    font-size: 21px;
+  }
+  .risk-grid {
+    grid-template-columns: 1fr;
+  }
+  .map-shell {
+    height: 300px;
+  }
+  .large-map {
+    height: 390px;
+  }
+  .large-map .map-shell {
+    height: 325px;
+  }
+  .map-legend {
+    left: 7px;
+    bottom: 7px;
+    gap: 8px;
+    padding: 7px;
+  }
+  .map-badge {
+    top: 7px;
+    right: 7px;
+  }
+  .temp strong {
+    font-size: 44px;
+  }
+  .tabs {
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .tabs button {
+    white-space: nowrap;
+  }
+  .decision {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .decision button {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .full-alert {
+    align-items: flex-start;
+  }
+  .full-alert > svg {
+    display: none;
+  }
+  .chart {
+    padding: 20px 9px 0;
+    gap: 4px;
+  }
+  .chart i {
+    max-width: 24px;
+  }
+  .prompts {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  .prompts button {
+    white-space: nowrap;
+  }
+  .message {
+    max-width: 92%;
+  }
+  .setting {
+    gap: 8px;
+  }
+}
+
+/* =========================================================
+   LOGIN SCREEN STYLES
+   ========================================================= */
+
+.login-screen {
+  min-height: 100vh;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b1220;
+  color: #f8fafc;
+}
+
+.login-content {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+}
+
+.login-text-en {
+  font-size: 26px;
+  font-weight: 500;
+  margin: 0;
+  color: #f8fafc;
+}
+
+.login-text-hi {
+  font-size: 20px;
+  font-weight: 400;
+  margin: 0;
+  color: #94a3b8;
+}
+
+.mic-button {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: none;
+  background: #2563eb;
+  color: white;
+  display: grid;
+  place-items: center;
+  position: relative;
+  transition: all 0.3s;
+  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+}
+
+.mic-button:hover:not(:disabled) {
+  transform: scale(1.05);
+  background: #38bdf8;
+  box-shadow: 0 10px 35px rgba(56, 189, 248, 0.5);
+}
+
+.mic-button.listening {
+  background: #111c2e;
+  border: 2px solid #2563eb;
+  color: #38bdf8;
+  box-shadow: none;
+}
+
+.pulse-ring {
+  position: absolute;
+  inset: -15px;
+  border-radius: 50%;
+  border: 2px solid #2563eb;
+  opacity: 0;
+}
+
+.mic-button.listening .pulse-ring {
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+.status-text {
+  color: #38bdf8;
+  font-size: 15px;
+  animation: fade 1s infinite alternate;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
+   LIGHT THEME OVERRIDES
+   ========================================================= */
+
+body,
+.app main,
+.page {
+  background: var(--background) !important;
+  color: var(--ink) !important;
+}
+
+.card,
+.settings-card,
+.system,
+.risk-card,
+.location-pill,
+.ai-location,
+.results,
+.mobile-menu,
+.gps,
+.map-legend,
+.map-badge {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+}
+
+.topbar {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+
+.sidebar {
+  background: var(--surface) !important;
+  border-right: 1px solid var(--line) !important;
+}
+
+.search {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+}
+.search input {
+  color: var(--ink) !important;
+}
+.search-go {
+  background: var(--primary) !important;
+  color: #fff !important;
+}
+
+.nav {
+  color: var(--muted) !important;
+}
+.nav:hover {
+  background: var(--soft-blue) !important;
+  color: var(--primary) !important;
+}
+.nav.active {
+  background: var(--primary) !important;
+  color: #fff !important;
+}
+
+/* Update text colors everywhere */
+h1,
+h2,
+h3,
+strong,
+b {
+  color: var(--ink) !important;
+}
+p,
+span,
+small {
+  color: var(--muted) !important;
+}
+.nav span {
+  color: inherit !important;
+}
+
+/* specific elements */
+.temp strong {
+  color: var(--ink) !important;
+}
+.temp span {
+  color: var(--muted) !important;
+}
+
+.tabs button {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  color: var(--muted) !important;
+}
+.tabs button.active {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #fff !important;
+}
+
+.chip,
+.decision {
+  background: var(--soft-blue) !important;
+  border-color: var(--secondary) !important;
+}
+.decision strong,
+.decision small,
+.chip {
+  color: var(--ink) !important;
+}
+
+.message p {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+}
+.message.user p {
+  background: var(--primary) !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+.chat-input {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+}
+.chat-input input {
+  background: transparent !important;
+  color: var(--ink) !important;
+}
+.chat-input .send {
+  background: var(--primary) !important;
+  color: #fff !important;
+}
+
+.results button {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+}
+.results button:hover {
+  background: var(--soft-blue) !important;
+}
+
+.brand-mark {
+  background: var(--soft-blue) !important;
+  color: var(--primary) !important;
+}
+
+.farm-highlight {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+}
+
+.risk-icon.low {
+  color: var(--green) !important;
+  background: rgba(34, 197, 94, 0.1) !important;
+}
+.risk-icon.moderate {
+  color: var(--amber) !important;
+  background: rgba(245, 158, 11, 0.1) !important;
+}
+.risk-icon.high {
+  color: var(--red) !important;
+  background: rgba(239, 68, 68, 0.1) !important;
+}
+
+/* fix for chart container */
+.climate-chart .chart {
+  border-color: var(--line) !important;
+}
+.chart i {
+  background: var(--primary) !important;
+}
+
+/* AI Layout Override */
+.ai-layout {
+  grid-template-columns: 1fr !important;
+}
+@media (max-width: 800px) {
+  .ai-layout {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.chat-history {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  right: -100%;
+  top: 72px;
+  width: 280px;
+  height: calc(100vh - 72px);
+  z-index: 1000;
+  transition: right 0.3s ease;
+  border-radius: 0;
+  border: none;
+  border-left: 1px solid var(--line);
+  background: #fff;
+}
+.chat-history.open {
+  right: 0;
+}
+.chat-history-overlay.show {
+  position: fixed;
+  inset: 0;
+  top: 72px;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 999;
+}
+.history-head {
+  padding: 14px 17px;
+  border-bottom: 1px solid var(--line);
+}
+.history-head h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.history-list {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.history-item {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 10px 12px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font-size: 12px;
+  transition: background 0.15s;
+}
+.history-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.history-item svg {
+  color: var(--muted);
+}
+
+/* =========================================================
+   APP MOBILE OPTIMIZATIONS
+   ========================================================= */
+
+@media (max-width: 1024px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  .app {
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .app main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .page {
+    padding: 16px 14px 40px !important;
+    min-width: 0;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    height: 56px !important;
+    padding: 0 16px !important;
+    z-index: 900;
+  }
+
+  .mobile-menu {
+    display: grid !important;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: -100%;
+    top: 0;
+    height: 100vh;
+    z-index: 1000;
+    transition: left 0.3s ease;
+  }
+  .sidebar.open {
+    left: 0;
+  }
+
+  /* Force vertical stacking on grids */
+  .overview-grid,
+  .risk-grid,
+  .bottom-grid,
+  .farm-grid,
+  .alert-layout,
+  .ai-layout,
+  .analysis-grid,
+  .crop-grid,
+  .metric-grid,
+  .settings {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+
+  .intro-desktop-only {
+    display: none !important;
+  }
+
+  /* Two columns only for risk cards on larger mobile */
+  .risk-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  /* AI Advisor App Layout */
+  .ai-layout {
+    display: flex !important;
+    flex-direction: column;
+    height: calc(100vh - 56px - 20px); /* Adjusting for topbar and paddings */
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .chat-history {
+    position: fixed;
+    right: -100%;
+    top: 56px;
+    width: 250px;
+    height: calc(100vh - 56px);
+    z-index: 1000;
+    transition: right 0.3s ease;
+    border-radius: 0;
+    border: none;
+    border-left: 1px solid var(--line);
+  }
+  .chat-history.open {
+    right: 0;
+  }
+
+  .chat-history-overlay.show {
+    position: fixed;
+    inset: 0;
+    top: 56px;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 999;
+  }
+
+  .chat {
+    flex: 1;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px !important;
+  }
+
+  .chat-input {
+    margin: 10px !important;
+    position: sticky;
+    bottom: 10px;
+    background: var(--surface) !important;
+    width: auto !important;
+  }
+
+  .prompts {
+    padding: 0 10px 10px !important;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .map-shell,
+  .large-map .map-shell {
+    height: 350px !important;
+  }
+
+  .temp strong {
+    font-size: 40px !important;
+  }
+
+  .intro h1 {
+    font-size: 24px !important;
+  }
+}
+
+@media (max-width: 500px) {
+  .risk-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
