@@ -2,25 +2,22 @@ import { CloudDrizzle, Drop, Wind2, Timer } from "iconsax-react";
 
 export function WeatherCard({ weather }) {
   return (
-    <section className="card weather">
-      <div className="card-head">
-        <div>
-          <small>CURRENT CONDITIONS</small>
-          <h2>Weather</h2>
-        </div>
+    <section className="weather-panel">
+      <div className="panel-heading">
+        <div><small className="eyebrow">CURRENT CONDITIONS</small><h2>Weather</h2></div>
         <CloudDrizzle size={22} variant="TwoTone" />
       </div>
 
       {/* TEMPERATURE */}
       <div className="temp">
         <strong>{weather.temperature}°</strong>
-        <span>C</span>
+        <span>CELSIUS</span>
       </div>
 
-      <p>Rain expected</p>
+      <p className="weather-summary">Rain expected · {weather.rainfall}% probability</p>
 
       {/* WEATHER DETAILS */}
-      <div className="weather-list">
+      <div className="weather-list metric-list">
         <div>
           <Drop size={18} variant="TwoTone" />
           <span>Rain probability</span>

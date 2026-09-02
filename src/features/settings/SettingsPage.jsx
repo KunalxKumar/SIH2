@@ -6,9 +6,11 @@ import {
   Global,
   Location,
   ShieldTick,
+  Moon,
+  Sun1,
 } from "iconsax-react";
 
-export function SettingsPage() {
+export function SettingsPage({ darkMode, onToggleDarkMode }) {
   const [alerts, setAlerts] = useState(true);
   const [language, setLanguage] = useState("English");
 
@@ -60,6 +62,27 @@ export function SettingsPage() {
             </div>
 
             <em>Automatic</em>
+          </div>
+
+          <div className="setting">
+            <div className="set-icon">
+              {darkMode ? <Moon size={18} variant="TwoTone" /> : <Sun1 size={18} variant="TwoTone" />}
+            </div>
+
+            <div>
+              <b>Dark mode</b>
+              <span>Use a lower-glare interface for night operations.</span>
+            </div>
+
+            <button
+              type="button"
+              className={`toggle ${darkMode ? "on" : ""}`}
+              onClick={onToggleDarkMode}
+              aria-label="Toggle dark mode"
+              aria-pressed={darkMode}
+            >
+              <i />
+            </button>
           </div>
         </section>
 

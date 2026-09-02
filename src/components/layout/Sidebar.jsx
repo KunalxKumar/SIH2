@@ -59,11 +59,11 @@ export function Sidebar({ active, setActive, open, setOpen, collapsed, onToggleC
         </div>
 
         {/* SECTION TITLE */}
-        <div className="side-title">MONITORING</div>
+        <div className="side-title">MONITOR</div>
 
         {/* NAVIGATION */}
         <nav>
-          {items.map(([id, label, Icon]) => (
+          {items.map(([id, label, Icon], index) => (
             <button
               key={id}
               className={`nav ${active === id ? "active" : ""}`}
@@ -75,6 +75,7 @@ export function Sidebar({ active, setActive, open, setOpen, collapsed, onToggleC
               }}
             >
               <Icon size={19} variant="TwoTone" />
+              <span className="nav-number">{String(index + 1).padStart(2, "0")}</span>
               <span className="nav-label">{label}</span>
               {id === "alerts" && <b>2</b>}
             </button>
@@ -82,6 +83,8 @@ export function Sidebar({ active, setActive, open, setOpen, collapsed, onToggleC
         </nav>
 
         <div className="side-spacer" />
+
+        <div className="side-title side-title-analysis">ANALYSIS</div>
 
         {/* SETTINGS */}
         <button

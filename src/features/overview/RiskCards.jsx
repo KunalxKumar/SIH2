@@ -1,56 +1,33 @@
 import { ArrowRight2 } from "iconsax-react";
 
-export function RiskCards({ risks }) {
+export function RiskCards({ risks, primaryRisk }) {
   return (
-    <section>
-      <div className="section-head">
-        <div>
-          <small>RISK ASSESSMENT</small>
-          <h2>Environmental hazards</h2>
-        </div>
-
-        <button>
-          Detailed analysis
-          <ArrowRight2 size={14} variant="TwoTone" />
-        </button>
+    <section className="risk-overview">
+      <div className="panel-heading section-heading">
+        <div><small className="eyebrow">ENVIRONMENTAL RISK</small><h2>Primary hazard</h2></div>
+        <button className="text-action">Detailed analysis <ArrowRight2 size={14} variant="TwoTone" /></button>
       </div>
 
-      <div className="risk-grid">
-        {risks.map((risk) => {
+      <div className="risk-hierarchy">
+        <article className={`primary-risk ${primaryRisk.level.toLowerCase()}`}>
+          <div className="risk-primary-copy"><small className="eyebrow">PRIMARY HAZARD</small><h3>{primaryRisk.name}</h3><span className={`risk-level ${primaryRisk.level.toLowerCase()}`}>{primaryRisk.level}</span></div>
+          <div className="primary-score"><strong>{primaryRisk.score}</strong><span>/100</span></div>
+          <div className="risk-trend">↑ increasing · <span>{primaryRisk.detail}</span></div>
+          <div className="risk-bar"><i style={{ width: `${primaryRisk.score}%` }} /></div>
+        </article>
+        <div className="secondary-risks">
+        {risks.filter((risk) => risk !== primaryRisk).map((risk) => {
           const Icon = risk.icon;
 
           return (
-            <article className="risk-card" key={risk.name}>
-              {/* ICON */}
-              <div className={`risk-icon ${risk.level.toLowerCase()}`}>
-                <Icon size={20} variant="TwoTone" />
-              </div>
-
-              {/* NAME + LEVEL */}
-              <div className="risk-name">
-                <span>{risk.name}</span>
-                <b className={risk.level.toLowerCase()}>{risk.level}</b>
-              </div>
-
-              {/* SCORE */}
-              <div className="score">
-                <strong>{risk.score}</strong>
-                <span>/100</span>
-              </div>
-
-              {/* PROGRESS BAR */}
-              <div className="bar">
-                <i
-                  style={{
-                    width: `${risk.score}%`,
-                  }}
-                />
-              </div>
-
-              <small>{risk.detail}</small>
+            <article className="secondary-risk" key={risk.name}>
+              <Icon size={17} variant="TwoTone" />
+              <strong>{risk.name}</strong><span className={`risk-level ${risk.level.toLowerCase()}`}>{risk.level}</span><b>{risk.score}</b>
+              <div className="risk-bar"><i style={{ width: `${risk.score}%` }} /></div>
             </article>
           );
         })}
+        </div>
       </div>
     </section>
   );

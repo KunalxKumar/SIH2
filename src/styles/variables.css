@@ -1,90 +1,170 @@
+/* =========================================================
+   WEATHERGPT — DESIGN TOKENS
+  WeatherGPT operations console palette
+   ========================================================= */
+
 :root {
-  font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-  color: #F8FAFC;
-  background: #0F1014;
+  /* Typography */
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 
-  /* =========================================================
-     BAUHAUS DARK - COHESIVE ARCHITECTURAL PALETTE
-     Connected surfaces, harmonious borders, high contrast
-     ========================================================= */
-  --bg-canvas: #0D0E12;
-  --bg-surface: #15161B;
-  --bg-surface-raised: #1C1D24;
-  --bg-surface-hover: #23252E;
-  --bg-sidebar: #101115;
+  /* ── Surfaces ── */
+  --bg: #080808;
+  --surface: #0D0D0D;
+  --surface-muted: #0A0A0A;
+  --surface-hover: #181818;
+  --surface-raised: #121212;
+  --sidebar-bg: #0A0A0A;
+  --topbar-bg: #0A0A0A;
 
-  --ink: #FFFFFF;
-  --ink-secondary: #E2E8F0;
-  --muted: #94A3B8;
-  --muted-dark: #64748B;
-  
-  --line: #22252E;
-  --line-strong: #2F3340;
-  --line-focus: #2E68FF;
+  /* ── Borders ── */
+  --border: #1C1C1C;
+  --border-strong: #292929;
+  --border-focus: #FF6901;
 
-  /* Bauhaus Primary Accents */
-  --bauhaus-blue: #2E68FF;
-  --bauhaus-blue-hover: #225BF0;
-  --bauhaus-blue-depth: #153EBA;
-  --bauhaus-red: #FF3B30;
-  --bauhaus-red-depth: #B91C1C;
-  --bauhaus-yellow: #FFCC00;
-  --bauhaus-yellow-depth: #B45309;
-  --bauhaus-white: #FFFFFF;
-  --bauhaus-green: #10B981;
-  --bauhaus-green-depth: #047857;
+  /* ── Text ── */
+  --text: #F2F2F0;
+  --text-secondary: #A0A09D;
+  --text-muted: #666664;
+  --text-inverse: #080808;
 
-  /* Functional mappings */
-  --surface: var(--bg-surface);
-  --background: var(--bg-canvas);
-  --primary: var(--bauhaus-blue);
-  --primary-hover: var(--bauhaus-blue-hover);
-  --primary-active: #153EBA;
-  --primary-depth: var(--bauhaus-blue-depth);
-  --secondary: #38BDF8;
-  --soft-blue: rgba(46, 104, 255, 0.12);
-  --soft-blue-hover: rgba(46, 104, 255, 0.2);
-  --green: var(--bauhaus-green);
-  --green-depth: var(--bauhaus-green-depth);
-  --green2: #22C55E;
-  --soft: rgba(16, 185, 129, 0.12);
-  --red: var(--bauhaus-red);
-  --red-depth: var(--bauhaus-red-depth);
-  --amber: var(--bauhaus-yellow);
-  --amber-depth: var(--bauhaus-yellow-depth);
+  /* ── Primary (dark natural green) ── */
+  --primary: #FF6901;
+  --primary-hover: #FF8128;
+  --primary-active: #D95400;
+  --primary-subtle: rgba(255, 105, 1, 0.12);
+  --primary-subtle-hover: rgba(255, 105, 1, 0.2);
+  --accent: #FF6901;
 
-  /* =========================================================
-     SMOOTH CONNECTED DEPTH & SUBTLE BORDER ILLUMINATION
-     Connected structural unity instead of disjointed floating blocks
-     ========================================================= */
-  --shadow-25d-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-25d-card:
-    0 1px 3px rgba(0, 0, 0, 0.5),
-    0 4px 16px rgba(0, 0, 0, 0.3);
-  --shadow-25d-card-hover:
-    0 2px 6px rgba(0, 0, 0, 0.6),
-    0 8px 24px rgba(0, 0, 0, 0.4);
-  --shadow-25d-btn:
-    0 2px 0 var(--primary-depth),
-    0 4px 12px rgba(0, 0, 0, 0.4);
-  --shadow-25d-btn-hover:
-    0 2px 0 var(--primary-depth),
-    0 6px 16px rgba(46, 104, 255, 0.3);
-  --shadow-25d-btn-active:
-    0 1px 0 var(--primary-depth),
-    0 2px 4px rgba(0, 0, 0, 0.5);
+  /* ── Info (restrained blue for weather) ── */
+  --info: #8AA6B8;
+  --info-subtle: rgba(138, 166, 184, 0.12);
+  --info-text: #B6CBD7;
 
-  /* Refined, Smooth Motion Curves */
-  --spring-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --spring-smooth: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-tactile: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* ── Risk levels ── */
+  --risk-low: #4ADE80;
+  --risk-low-bg: rgba(74, 222, 128, 0.12);
+  --risk-low-border: rgba(74, 222, 128, 0.3);
+
+  --risk-moderate: #FACC15;
+  --risk-moderate-bg: rgba(250, 204, 21, 0.12);
+  --risk-moderate-border: rgba(250, 204, 21, 0.3);
+
+  --risk-high: #FB923C;
+  --risk-high-bg: rgba(251, 146, 60, 0.12);
+  --risk-high-border: rgba(251, 146, 60, 0.3);
+
+  --risk-critical: #EF4444;
+  --risk-critical-bg: rgba(239, 68, 68, 0.12);
+  --risk-critical-border: rgba(239, 68, 68, 0.3);
+
+  /* ── Shadows (light mode — subtle) ── */
+  --shadow-sm: none;
+  --shadow-card: none;
+  --shadow-card-hover: 0 0 0 1px var(--border-strong);
+  --shadow-dropdown: 0 12px 30px rgba(0, 0, 0, 0.5);
+  --shadow-sidebar: 1px 0 0 var(--border);
+
+  /* ── Spacing scale (px) ── */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+  --sp-9: 48px;
+
+  /* ── Radius ── */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+
+  /* ── Typography scale ── */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 40px;
+
+  /* ── Motion ── */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+
+  /* ── Layout ── */
+  --sidebar-width: 240px;
+  --sidebar-collapsed: 64px;
+  --topbar-height: 56px;
+  --page-max-width: 1280px;
+  --font-display: "Archivo", "Inter", sans-serif;
+  --font-data: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  --ink: var(--text);
+  --ink-secondary: var(--text-secondary);
+  --line: var(--border);
+  --bauhaus-red: var(--risk-critical);
+  --bauhaus-yellow: var(--risk-moderate);
+  --bauhaus-blue: var(--info);
+  --bg-surface: var(--surface);
+  --bg-surface-raised: var(--surface-raised);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #080808;
+  --surface: #0D0D0D;
+  --surface-muted: #0A0A0A;
+  --surface-hover: #181818;
+  --surface-raised: #121212;
+  --sidebar-bg: #0A0A0A;
+  --topbar-bg: #0A0A0A;
+
+  --border: #1C1C1C;
+  --border-strong: #292929;
+  --border-focus: #FF6901;
+
+  --text: #F2F2F0;
+  --text-secondary: #A0A09D;
+  --text-muted: #666664;
+  --text-inverse: #080808;
+
+  --primary: #FF6901;
+  --primary-hover: #FF8128;
+  --primary-active: #D95400;
+  --primary-subtle: rgba(255, 105, 1, 0.12);
+  --primary-subtle-hover: rgba(255, 105, 1, 0.2);
+  --accent: #FF6901;
+
+  --info: #8AA6B8;
+  --info-subtle: rgba(138, 166, 184, 0.12);
+  --info-text: #B6CBD7;
+
+  --risk-low: #4ADE80;
+  --risk-low-bg: rgba(74, 222, 128, 0.12);
+  --risk-low-border: rgba(74, 222, 128, 0.3);
+  --risk-moderate: #FACC15;
+  --risk-moderate-bg: rgba(250, 204, 21, 0.12);
+  --risk-moderate-border: rgba(250, 204, 21, 0.3);
+  --risk-high: #FB923C;
+  --risk-high-bg: rgba(251, 146, 60, 0.12);
+  --risk-high-border: rgba(251, 146, 60, 0.3);
+  --risk-critical: #EF4444;
+  --risk-critical-bg: rgba(239, 68, 68, 0.12);
+  --risk-critical-border: rgba(239, 68, 68, 0.3);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-card-hover: 0 4px 14px rgba(0, 0, 0, 0.34);
+  --shadow-dropdown: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-sidebar: 1px 0 0 var(--border);
 }

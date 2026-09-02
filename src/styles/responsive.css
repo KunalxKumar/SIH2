@@ -125,6 +125,8 @@
 
   /* Vertical Stacking on Mobile */
   .overview-grid,
+  .overview-hero-grid,
+  .overview-lower-grid,
   .bottom-grid,
   .farm-grid,
   .alert-layout,
@@ -135,6 +137,38 @@
   .insight-grid {
     grid-template-columns: 1fr !important;
     gap: 14px;
+  }
+
+  .situation-header {
+    display: block;
+    padding-bottom: 18px;
+  }
+
+  .situation-signals {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-top: 18px;
+    white-space: normal;
+  }
+
+  .map-panel,
+  .weather-panel,
+  .intel-section {
+    min-width: 0;
+  }
+
+  .risk-hierarchy {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .decision-strip {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .decision-strip .text-action {
+    margin-left: 32px;
   }
 
   .risk-grid {
@@ -238,6 +272,39 @@
 
   .message {
     max-width: 92%;
+  }
+
+  .situation-header h1 {
+    font-size: 36px;
+  }
+
+  .panel-heading {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .coordinate-readout {
+    font-size: 9px;
+  }
+
+  .map-shell {
+    height: 320px !important;
+  }
+
+  .weather-panel .temp strong {
+    font-size: 62px;
+  }
+
+  .primary-risk {
+    padding: 18px;
+  }
+
+  .primary-score {
+    right: 18px;
+  }
+
+  .primary-score strong {
+    font-size: 36px;
   }
 }
 

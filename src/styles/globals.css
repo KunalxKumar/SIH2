@@ -1,18 +1,39 @@
-* {
+/* =========================================================
+   WEATHERGPT — GLOBAL RESET & BASE STYLES
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
+
+*, *::before, *::after {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
   min-width: 320px;
-  background: var(--bg-canvas);
-  color: var(--ink);
+  background: var(--bg);
+  color: var(--text);
   font-family: inherit;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-size: var(--text-base);
+  line-height: 1.5;
 }
 
-/* Custom Sleek Dark Scrollbars (Windows/WebKit) */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+}
+
+small,
+.eyebrow,
+.coordinate-readout,
+.situation-signals,
+.live-status,
+.risk-level,
+.risk-trend,
+.metric-list b {
+  font-family: var(--font-data);
+}
+
+/* ── Scrollbar (light, minimal) ── */
 *::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -21,45 +42,37 @@ body {
   background: transparent;
 }
 *::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 4px;
+  background: var(--border-strong);
+  border-radius: 3px;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: var(--muted-dark);
+  background: var(--text-muted);
 }
 
-/* =========================================================
-   UNIVERSAL SVG ICON VISIBILITY & CRISP COHESION
-   Guarantees iconsax-react paths render in React 19 without disappearing
-   ========================================================= */
+/* ── SVG icon fix (React 19 + iconsax) ── */
 svg {
   display: inline-block;
   vertical-align: middle;
   flex-shrink: 0;
   color: inherit;
 }
-
 svg path {
   stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-
-/* Filled icon paths */
 svg path[fill]:not([fill="none"]):not([fill="transparent"]) {
   fill: currentColor;
   stroke: none;
 }
-
-/* TwoTone secondary accent paths retain subtle contrast */
 svg path[opacity] {
-  opacity: 0.45;
+  opacity: 0.4;
 }
 
-button,
-input,
-select {
+/* ── Interactive elements reset ── */
+button, input, select, textarea {
   font: inherit;
+  color: inherit;
 }
 
 button {
@@ -67,72 +80,49 @@ button {
   touch-action: manipulation;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease,
-    box-shadow 0.18s ease,
-    transform 0.18s ease;
 }
 
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+/* ── Focus states ── */
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
-/* Smooth Subtle Click Interaction */
-button:active:not(:disabled) {
-  transform: translateY(1px);
-  opacity: 0.95;
-}
-
-.app {
-  min-height: 100vh;
-  display: flex;
-}
-
-.app main {
-  flex: 1;
-  min-width: 0;
-  height: 100vh;
-  position: relative;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-
-/* =========================================================
-   SMOOTH AMBIENT TELEMETRY KEYFRAMES
-   Subtle status feedback, smooth rotations, no disjointed bouncing
-   ========================================================= */
-
-@keyframes radar-sweep {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes pulse-subtle {
-  0%, 100% {
-    opacity: 0.85;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-/* Accessible Reduced Motion Support */
+/* ── Accessible reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ── Utility keyframes ── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+html[data-theme="dark"] body {
+  background: var(--bg);
 }

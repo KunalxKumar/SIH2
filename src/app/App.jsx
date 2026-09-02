@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AppLayout } from "../components/layout/AppLayout";
 import { LoginPage } from "../features/auth/LoginPage";
 import { OverviewPage } from "../features/overview/OverviewPage";
@@ -15,6 +15,13 @@ export default function App() {
   const [active, setActive] = useState("ai");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem("weathergpt_theme") || "dark";
+    } catch {
+      return "dark";
+    }
+  });
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem("weathergpt_sidebar_collapsed") === "true";
@@ -32,6 +39,13 @@ export default function App() {
       return next;
     });
   }
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("weathergpt_theme", theme);
+    } catch {}
+  }, [theme]);
 
   const {
     location,
@@ -71,7 +85,12 @@ export default function App() {
         setIsHistoryOpen={setIsHistoryOpen}
       />
     ),
-    settings: <SettingsPage />,
+    settings: (
+      <SettingsPage
+        darkMode={theme === "dark"}
+        onToggleDarkMode={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
+      />
+    ),
   };
 
   return (
