@@ -1,0 +1,13 @@
+W:\Projects\SIH2\SIH2\PARTH\package.json
+W:\Projects\SIH2\SIH2\PARTH\src\App.jsx
+W:\Projects\SIH2\SIH2\PARTH\src\main.jsx
+W:\Projects\SIH2\SIH2\PARTH\vite.config.js
+W:\Projects\SIH2\__MACOSX\SIH2\PARTH\._package-lock.json
+W:\Projects\SIH2\__MACOSX\SIH2\PARTH\._package.json
+W:\Projects\SIH2\__MACOSX\SIH2\PARTH\._vite.config.js
+W:\Projects\SIH2\__MACOSX\SIH2\PARTH\src\._App.jsx
+W:\Projects\SIH2\__MACOSX\SIH2\PARTH\src\._main.jsx
+W:\Projects\SIH2\SIH2\PARTH\README.md
+W:\Projects\SIH2\SIH2\PARTH\index.html
+W:\Projects\SIH2\__MACOSX\SIH2\PARTH\._README.md
+W:\Projects\SIH2\__MACOSX\SIH2\PARTH\._index.html
