@@ -7,60 +7,89 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  color: #0F172A;
-  background: #E0F2FE;
+  color: #F8FAFC;
+  background: #0F1014;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 
-  /* Color Palette */
-  --ink: #0F172A;
-  --muted: #64748B;
-  --line: #DCEAF7;
-  --line-strong: #CBD5E1;
-  --surface: #FFFFFF;
-  --background: #E0F2FE;
-  --primary: #2563EB;
-  --primary-hover: #1D4ED8;
-  --primary-active: #1E40AF;
-  --primary-depth: #1E3A8A;
-  --secondary: #38BDF8;
-  --soft-blue: #EFF6FF;
-  --soft-blue-hover: #DBEAFE;
-  --green: #10B981;
-  --green-depth: #047857;
-  --green2: #22C55E;
-  --soft: rgba(16, 185, 129, 0.12);
-  --red: #EF4444;
-  --red-depth: #B91C1C;
-  --amber: #F59E0B;
-  --amber-depth: #B45309;
+  /* =========================================================
+     BAUHAUS DARK COLOR PALETTE
+     Geometric clarity, deep architectural blacks, high contrast
+     ========================================================= */
+  --bg-canvas: #0F1014;
+  --bg-surface: #17181D;
+  --bg-surface-raised: #1F2128;
+  --bg-surface-hover: #272A34;
+  --bg-sidebar: #121317;
 
-  /* 2.5D Elevation & Tactile Depth Tokens */
-  --shadow-25d-sm: 0 2px 0 var(--line), 0 3px 8px rgba(15, 23, 42, 0.05);
+  --ink: #F8FAFC;
+  --ink-secondary: #E2E8F0;
+  --muted: #94A3B8;
+  --muted-dark: #64748B;
+  
+  --line: #262933;
+  --line-strong: #383D4C;
+  --line-focus: #2E68FF;
+
+  /* Primary Bauhaus Accents */
+  --bauhaus-blue: #2E68FF;
+  --bauhaus-blue-hover: #1E56EC;
+  --bauhaus-blue-depth: #1338A1;
+  --bauhaus-red: #FF3B30;
+  --bauhaus-red-depth: #B91C1C;
+  --bauhaus-yellow: #FFCC00;
+  --bauhaus-yellow-depth: #B45309;
+  --bauhaus-white: #FFFFFF;
+  --bauhaus-green: #10B981;
+  --bauhaus-green-depth: #047857;
+
+  /* Functional mappings */
+  --surface: var(--bg-surface);
+  --background: var(--bg-canvas);
+  --primary: var(--bauhaus-blue);
+  --primary-hover: var(--bauhaus-blue-hover);
+  --primary-active: #0D2878;
+  --primary-depth: var(--bauhaus-blue-depth);
+  --secondary: #38BDF8;
+  --soft-blue: #1A2234;
+  --soft-blue-hover: #222E46;
+  --green: var(--bauhaus-green);
+  --green-depth: var(--bauhaus-green-depth);
+  --green2: #22C55E;
+  --soft: rgba(16, 185, 129, 0.16);
+  --red: var(--bauhaus-red);
+  --red-depth: var(--bauhaus-red-depth);
+  --amber: var(--bauhaus-yellow);
+  --amber-depth: var(--bauhaus-yellow-depth);
+
+  /* =========================================================
+     BAUHAUS 2.5D TACTILE DEPTH & GEOMETRIC SHADOW TOKENS
+     Crisp mechanical extrusions with high geometric contrast
+     ========================================================= */
+  --shadow-25d-sm: 0 2px 0 #090A0D, 0 4px 10px rgba(0, 0, 0, 0.5);
   --shadow-25d-card:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 4px 14px -2px rgba(15, 23, 42, 0.06),
-    0 14px 28px -4px rgba(15, 23, 42, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    0 4px 0 #090A0D,
+    0 8px 24px -4px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --shadow-25d-card-hover:
-    0 2px 3px rgba(15, 23, 42, 0.04),
-    0 8px 24px -2px rgba(37, 99, 235, 0.14),
-    0 22px 42px -4px rgba(15, 23, 42, 0.09),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
+    0 6px 0 #090A0D,
+    0 14px 32px -4px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(46, 104, 255, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --shadow-25d-btn:
-    0 3px 0 var(--primary-depth),
-    0 6px 14px rgba(37, 99, 235, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  --shadow-25d-btn-hover:
     0 4px 0 var(--primary-depth),
-    0 9px 22px rgba(37, 99, 235, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    0 6px 16px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --shadow-25d-btn-hover:
+    0 5px 0 var(--primary-depth),
+    0 10px 24px rgba(46, 104, 255, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
   --shadow-25d-btn-active:
     0 1px 0 var(--primary-depth),
-    0 2px 6px rgba(37, 99, 235, 0.25),
-    inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    0 2px 6px rgba(0, 0, 0, 0.7),
+    inset 0 2px 4px rgba(0, 0, 0, 0.5);
 
-  /* Physics & Motion Curves */
+  /* Motion Curves */
   --spring-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
   --spring-smooth: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-tactile: cubic-bezier(0.2, 0.8, 0.2, 1);
