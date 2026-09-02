@@ -1,4 +1,4 @@
-﻿@media (max-width: 1100px) {
+@media (max-width: 1100px) {
   .sidebar {
     width: 210px;
     min-width: 210px;
@@ -194,7 +194,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0b1220;
+  background: radial-gradient(circle at 50% 30%, #172554 0%, #0b1220 70%);
   color: #f8fafc;
 }
 
@@ -203,76 +203,93 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 30px;
+  gap: 32px;
 }
 
 .login-text-en {
-  font-size: 26px;
-  font-weight: 500;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   margin: 0;
   color: #f8fafc;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 }
 
 .login-text-hi {
-  font-size: 20px;
-  font-weight: 400;
+  font-size: 22px;
+  font-weight: 500;
   margin: 0;
   color: #94a3b8;
 }
 
+/* 2.5D TACTILE MICROPHONE SPHERE BUTTON */
 .mic-button {
-  width: 140px;
-  height: 140px;
+  width: 148px;
+  height: 148px;
   border-radius: 50%;
-  border: none;
-  background: #2563eb;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: radial-gradient(circle at 35% 30%, #60a5fa 0%, #2563eb 45%, #1e40af 100%);
   color: white;
   display: grid;
   place-items: center;
   position: relative;
-  transition: all 0.3s;
-  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+  box-shadow:
+    0 8px 0 #172554,
+    0 20px 40px rgba(37, 99, 235, 0.5),
+    inset 0 3px 6px rgba(255, 255, 255, 0.6),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.18s var(--spring-snappy),
+    box-shadow 0.18s ease,
+    background 0.25s ease;
 }
 
 .mic-button:hover:not(:disabled) {
-  transform: scale(1.05);
-  background: #38bdf8;
-  box-shadow: 0 10px 35px rgba(56, 189, 248, 0.5);
+  transform: translateY(-4px) scale(1.03);
+  box-shadow:
+    0 12px 0 #172554,
+    0 28px 50px rgba(56, 189, 248, 0.6),
+    inset 0 3px 8px rgba(255, 255, 255, 0.8),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.25);
+}
+
+.mic-button:active:not(:disabled) {
+  transform: translateY(6px) scale(0.96);
+  box-shadow:
+    0 2px 0 #172554,
+    0 8px 20px rgba(37, 99, 235, 0.4),
+    inset 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 .mic-button.listening {
-  background: #111c2e;
-  border: 2px solid #2563eb;
+  background: radial-gradient(circle at 50% 50%, #0f172a 0%, #1e293b 100%);
+  border: 2px solid #38bdf8;
   color: #38bdf8;
-  box-shadow: none;
+  box-shadow:
+    0 4px 0 #0284c7,
+    0 0 35px rgba(56, 189, 248, 0.6),
+    inset 0 0 20px rgba(56, 189, 248, 0.3);
+  animation: pulse-glow 2s infinite;
 }
 
 .pulse-ring {
   position: absolute;
-  inset: -15px;
+  inset: -18px;
   border-radius: 50%;
-  border: 2px solid #2563eb;
+  border: 2px dashed rgba(56, 189, 248, 0.7);
   opacity: 0;
 }
 
 .mic-button.listening .pulse-ring {
-  animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-  0% {
-    transform: scale(0.8);
-    opacity: 0.8;
-  }
-  100% {
-    transform: scale(1.3);
-    opacity: 0;
-  }
+  animation: radar-ping 1.6s cubic-bezier(0, 0.2, 0.8, 1) infinite;
 }
 
 .status-text {
   color: #38bdf8;
   font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
   animation: fade 1s infinite alternate;
 }
 

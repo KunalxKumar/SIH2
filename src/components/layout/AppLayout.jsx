@@ -36,11 +36,18 @@ export function AppLayout({
           onToggleHistory={() => setIsHistoryOpen(!isHistoryOpen)}
         />
 
-        {/* GPS LOADING */}
+        {/* GPS TELEMETRY 2.5D ANIMATED LOADER */}
         {gpsLoading && (
-          <div className="gps-loading">
-            <LocateFixed size={15} />
-            Getting your location...
+          <div className="gps-loading" role="status" aria-live="polite">
+            <div className="radar-spinner" aria-hidden="true">
+              <span className="radar-ring"></span>
+              <span className="radar-sweep-beam"></span>
+              <LocateFixed size={15} className="radar-icon" />
+            </div>
+            <div className="gps-loading-text">
+              <strong>Acquiring Satellite Telemetry</strong>
+              <span>Pinpointing live GPS coordinates...</span>
+            </div>
           </div>
         )}
 
