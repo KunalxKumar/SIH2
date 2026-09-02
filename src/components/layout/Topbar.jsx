@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Menu, MessageSquare, LocateFixed, Bell } from "lucide-react";
+import { HambergerMenu, MessageText, Gps, NotificationBing } from "iconsax-react";
 import { SearchBar } from "./SearchBar";
 
 export function Topbar({
@@ -29,16 +29,7 @@ export function Topbar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const getLocCode = (name) => {
-    if (!name) return "";
-    const codes = {
-      Dehradun: "DDN",
-      Delhi: "DEL",
-      Mussoorie: "MUS",
-      Rishikesh: "RSH",
-    };
-    return codes[name] || name.substring(0, 3).toUpperCase();
-  };
+  const locCode = location?.name ? location.name.slice(0, 3).toUpperCase() : "";
 
   return (
     <header className="topbar">
@@ -48,7 +39,7 @@ export function Topbar({
         onClick={onMenu}
         aria-label="Toggle navigation menu"
       >
-        <Menu size={19} />
+        <HambergerMenu size={20} variant="TwoTone" />
       </button>
 
       {/* DYNAMIC MIDDLE CONTENT */}
@@ -81,7 +72,7 @@ export function Topbar({
             }}
             aria-label="Toggle chat history"
           >
-            <MessageSquare size={19} />
+            <MessageText size={20} variant="TwoTone" />
           </button>
         )}
 
@@ -101,7 +92,7 @@ export function Topbar({
               fontWeight: "bold",
             }}
           >
-            {getLocCode(location?.name)}
+            {locCode}
           </button>
 
           {showLocMenu && (
@@ -145,8 +136,9 @@ export function Topbar({
                   cursor: "pointer",
                 }}
               >
-                <LocateFixed
-                  size={14}
+                <Gps
+                  size={16}
+                  variant="TwoTone"
                   style={{ verticalAlign: "middle", marginRight: "5px" }}
                 />
                 Use my location
@@ -166,7 +158,7 @@ export function Topbar({
             onClick={() => setShowNotifications(!showNotifications)}
             aria-label="Notifications"
           >
-            <Bell size={19} />
+            <NotificationBing size={20} variant="TwoTone" />
             <i />
           </button>
 

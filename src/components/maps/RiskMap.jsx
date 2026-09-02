@@ -1,11 +1,25 @@
-import { MapContainer, TileLayer, Marker, Popup, Circle } from "react-leaflet";
-import { Map as MapIcon } from "lucide-react";
-import { MapController } from "./MapController";
-import { markerIcon } from "./mapConfig";
+import { useEffect } from "react";
+import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from "react-leaflet";
+import L from "leaflet";
+import { Global } from "iconsax-react";
+
+const markerIcon = L.divIcon({
+  className: "location-marker",
+  html: "<span></span>",
+  iconSize: [28, 28],
+  iconAnchor: [14, 14],
+});
+
+function MapController({ position }) {
+  const map = useMap();
+  useEffect(() => {
+    map.flyTo(position, 11, { duration: 0.8 });
+  }, [position, map]);
+  return null;
+}
 
 export function RiskMap({ location, risks, large = false }) {
   const position = [location.lat, location.lon];
-
   const highestRisk = Math.max(...risks.map((risk) => risk.score));
   const isHighRisk = highestRisk > 70;
 
@@ -62,7 +76,7 @@ export function RiskMap({ location, risks, large = false }) {
 
       {/* GIS LABEL */}
       <div className="map-badge">
-        <MapIcon size={13} />
+        <Global size={14} variant="TwoTone" />
         GIS risk layer
       </div>
     </div>

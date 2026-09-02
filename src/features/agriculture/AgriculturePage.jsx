@@ -1,12 +1,20 @@
-import { Leaf, Sprout, CloudRain, Droplets, Thermometer, Wind, ChevronRight, AlertTriangle } from "lucide-react";
+import {
+  Tree,
+  CloudDrizzle,
+  Drop,
+  Activity,
+  Wind2,
+  ArrowRight2,
+  Warning2,
+} from "iconsax-react";
 import { cropsData } from "../../data/demoData";
 
 export function AgriculturePage({ location }) {
   const fieldConditions = [
-    [CloudRain, "Rainfall", "18 mm"],
-    [Droplets, "Humidity", "82%"],
-    [Thermometer, "Temperature", "28°C"],
-    [Wind, "Wind", "14 km/h"],
+    [CloudDrizzle, "Rainfall", "18 mm"],
+    [Drop, "Humidity", "82%"],
+    [Activity, "Temperature", "28°C"],
+    [Wind2, "Wind", "14 km/h"],
   ];
 
   return (
@@ -23,7 +31,7 @@ export function AgriculturePage({ location }) {
         </div>
 
         <div className="location-pill">
-          <Leaf size={15} />
+          <Tree size={16} variant="TwoTone" />
           {location.name}
         </div>
       </div>
@@ -32,7 +40,7 @@ export function AgriculturePage({ location }) {
       <div className="farm-grid">
         <div className="card farm-highlight">
           <div className="farm-icon">
-            <Sprout size={23} />
+            <Tree size={24} variant="TwoTone" />
           </div>
 
           <small>RECOMMENDED FOCUS</small>
@@ -50,7 +58,7 @@ export function AgriculturePage({ location }) {
 
           {fieldConditions.map(([Icon, label, value]) => (
             <div key={label}>
-              <Icon size={16} />
+              <Icon size={18} variant="TwoTone" />
               <span>{label}</span>
               <b>{value}</b>
             </div>
@@ -71,7 +79,7 @@ export function AgriculturePage({ location }) {
           <article className="card crop" key={name}>
             <div className="crop-top">
               <div className="crop-icon">
-                <Sprout size={17} />
+                <Tree size={18} variant="TwoTone" />
               </div>
               <span className={status.toLowerCase()}>{status}</span>
             </div>
@@ -81,7 +89,7 @@ export function AgriculturePage({ location }) {
 
             <div>
               View advisory
-              <ChevronRight size={14} />
+              <ArrowRight2 size={14} variant="TwoTone" />
             </div>
           </article>
         ))}
@@ -89,7 +97,7 @@ export function AgriculturePage({ location }) {
 
       {/* NOTE */}
       <div className="note">
-        <AlertTriangle size={17} />
+        <Warning2 size={18} variant="TwoTone" />
         <span>
           These are frontend placeholders. Connect your team's soil, crop,
           rainfall and forecast models to make the advisory location-specific.

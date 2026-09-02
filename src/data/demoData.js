@@ -1,4 +1,4 @@
-import { Mountain, Waves, CloudRain, Wind } from "lucide-react";
+import { Danger, Drop, CloudLightning, Wind2 } from "iconsax-react";
 
 export const locations = {
   Dehradun: {
@@ -38,28 +38,28 @@ export const demo = {
       score: 82,
       level: "High",
       detail: "Slope and rainfall exposure",
-      icon: Mountain,
+      icon: Danger,
     },
     {
       name: "Flood",
       score: 54,
       level: "Moderate",
       detail: "Drainage and rainfall load",
-      icon: Waves,
+      icon: Drop,
     },
     {
       name: "Extreme rain",
       score: 76,
       level: "High",
       detail: "Heavy rainfall window",
-      icon: CloudRain,
+      icon: CloudLightning,
     },
     {
       name: "Storm",
       score: 22,
       level: "Low",
       detail: "No major storm signal",
-      icon: Wind,
+      icon: Wind2,
     },
   ],
   alerts: [

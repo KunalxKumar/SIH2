@@ -1,12 +1,21 @@
-import { CloudRain, Navigation, ShieldAlert, AlertTriangle, Sprout, Bot, Activity, Settings as SettingsIcon } from "lucide-react";
+import {
+  CloudSunny,
+  Radar,
+  Radar2,
+  Danger,
+  Tree,
+  Cpu,
+  Activity,
+  Setting2,
+} from "iconsax-react";
 
 export function Sidebar({ active, setActive, open, setOpen }) {
   const items = [
-    ["overview", "Overview", Navigation],
-    ["risk", "Risk Map", ShieldAlert],
-    ["alerts", "Alerts", AlertTriangle],
-    ["agriculture", "Agriculture", Sprout],
-    ["ai", "AI Advisor", Bot],
+    ["overview", "Overview", Radar],
+    ["risk", "Risk Map", Radar2],
+    ["alerts", "Alerts", Danger],
+    ["agriculture", "Agriculture", Tree],
+    ["ai", "AI Advisor", Cpu],
     ["climate", "Climate", Activity],
   ];
 
@@ -24,7 +33,7 @@ export function Sidebar({ active, setActive, open, setOpen }) {
         {/* BRAND */}
         <div className="brand">
           <div className="brand-mark">
-            <CloudRain size={21} />
+            <CloudSunny size={22} variant="TwoTone" />
           </div>
           <div>
             <strong>WeatherGPT</strong>
@@ -46,7 +55,7 @@ export function Sidebar({ active, setActive, open, setOpen }) {
                 setOpen(false);
               }}
             >
-              <Icon size={18} />
+              <Icon size={19} variant="TwoTone" />
               <span>{label}</span>
               {id === "alerts" && <b>2</b>}
             </button>
@@ -63,7 +72,7 @@ export function Sidebar({ active, setActive, open, setOpen }) {
             setOpen(false);
           }}
         >
-          <SettingsIcon size={18} />
+          <Setting2 size={19} variant="TwoTone" />
           <span>Settings</span>
         </button>
 

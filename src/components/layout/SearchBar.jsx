@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, X, MapPin } from "lucide-react";
+import { SearchNormal1, CloseCircle, Location } from "iconsax-react";
 import { searchLocations } from "../../services/locationService";
 
 export function SearchBar({ onSelectLocation }) {
@@ -37,7 +37,7 @@ export function SearchBar({ onSelectLocation }) {
     <div className="search-wrap">
       {/* SEARCH FORM */}
       <form className="search" onSubmit={submit}>
-        <Search size={17} />
+        <SearchNormal1 size={18} variant="TwoTone" />
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -48,8 +48,9 @@ export function SearchBar({ onSelectLocation }) {
             type="button"
             className="clear"
             onClick={clearSearch}
+            aria-label="Clear search"
           >
-            <X size={14} />
+            <CloseCircle size={16} variant="TwoTone" />
           </button>
         )}
         <button className="search-go">
@@ -65,7 +66,7 @@ export function SearchBar({ onSelectLocation }) {
               key={index}
               onClick={() => handleSelect(loc)}
             >
-              <MapPin size={15} />
+              <Location size={16} variant="TwoTone" />
               <span>
                 <strong>{loc.name}</strong>
                 <small>{loc.displayName}</small>

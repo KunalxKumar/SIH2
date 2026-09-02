@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bot, MessageSquare, Mic, Send } from "lucide-react";
+import { Cpu, MessageText, Microphone2, Send2 } from "iconsax-react";
 
 export function AIAdvisorPage({ location, isHistoryOpen, setIsHistoryOpen }) {
   const [messages, setMessages] = useState([
@@ -48,7 +48,7 @@ export function AIAdvisorPage({ location, isHistoryOpen, setIsHistoryOpen }) {
         </div>
 
         <div className="ai-location">
-          <Bot size={15} />
+          <Cpu size={16} variant="TwoTone" />
           {location.name}
         </div>
       </div>
@@ -71,7 +71,7 @@ export function AIAdvisorPage({ location, isHistoryOpen, setIsHistoryOpen }) {
               "Is the road to Mussoorie open?",
             ].map((chat, i) => (
               <button key={i} className="history-item">
-                <MessageSquare size={15} />
+                <MessageText size={16} variant="TwoTone" />
                 <span>{chat}</span>
               </button>
             ))}
@@ -82,7 +82,7 @@ export function AIAdvisorPage({ location, isHistoryOpen, setIsHistoryOpen }) {
         <section className="card chat">
           <div className="chat-head">
             <div className="ai-icon big">
-              <Bot size={21} />
+              <Cpu size={22} variant="TwoTone" />
             </div>
 
             <div>
@@ -98,7 +98,11 @@ export function AIAdvisorPage({ location, isHistoryOpen, setIsHistoryOpen }) {
             {messages.map((message, index) => (
               <div className={`message ${message.role}`} key={index}>
                 <div className="msg-avatar">
-                  {message.role === "assistant" ? <Bot size={14} /> : "You"}
+                  {message.role === "assistant" ? (
+                    <Cpu size={14} variant="TwoTone" />
+                  ) : (
+                    "You"
+                  )}
                 </div>
                 <p>{message.text}</p>
               </div>
@@ -122,10 +126,10 @@ export function AIAdvisorPage({ location, isHistoryOpen, setIsHistoryOpen }) {
               placeholder="Ask about weather, hazards or farming..."
             />
             <button type="button" aria-label="Record voice prompt">
-              <Mic size={17} />
+              <Microphone2 size={18} variant="TwoTone" />
             </button>
             <button className="send" type="submit" aria-label="Send message">
-              <Send size={16} />
+              <Send2 size={18} variant="TwoTone" />
             </button>
           </form>
         </section>

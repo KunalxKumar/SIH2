@@ -1,4 +1,4 @@
-import { CalendarDays, Activity } from "lucide-react";
+import { Calendar, Activity } from "iconsax-react";
 import { climateMonths, climateMetrics } from "../../data/demoData";
 
 export function ClimatePage({ location }) {
@@ -16,7 +16,7 @@ export function ClimatePage({ location }) {
         </div>
 
         <div className="location-pill">
-          <CalendarDays size={15} />
+          <Calendar size={16} variant="TwoTone" />
           {location.name}
         </div>
       </div>
@@ -42,7 +42,7 @@ export function ClimatePage({ location }) {
             <small>RAINFALL PATTERN</small>
             <h2>Historical monthly rainfall</h2>
           </div>
-          <Activity size={19} />
+          <Activity size={20} variant="TwoTone" />
         </div>
 
         <div className="chart">

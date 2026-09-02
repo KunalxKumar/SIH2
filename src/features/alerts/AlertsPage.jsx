@@ -1,23 +1,29 @@
-import { Bell, CloudRain, Mountain, AlertTriangle, ChevronRight, Check } from "lucide-react";
+import {
+  NotificationBing,
+  CloudDrizzle,
+  Danger,
+  Warning2,
+  ArrowRight2,
+  ShieldTick,
+} from "iconsax-react";
+
+const STATIC_ALERTS = [
+  {
+    level: "Watch",
+    title: "Road visibility may reduce",
+    detail: "Rain and low cloud may affect hill roads and travel visibility.",
+    time: "Next 6 hours",
+  },
+  {
+    level: "Information",
+    title: "Forecast model update",
+    detail: "The next forecast cycle can change the hazard outlook as new observations arrive.",
+    time: "Model cycle",
+  },
+];
 
 export function AlertsPage({ location, alerts }) {
-  const list = [
-    ...alerts,
-    {
-      level: "Watch",
-      title: "Road visibility may reduce",
-      detail:
-        "Rain and low cloud may affect hill roads and travel visibility.",
-      time: "Next 6 hours",
-    },
-    {
-      level: "Information",
-      title: "Forecast model update",
-      detail:
-        "The next forecast cycle can change the hazard outlook as new observations arrive.",
-      time: "Model cycle",
-    },
-  ];
+  const list = [...alerts, ...STATIC_ALERTS];
 
   return (
     <div className="page">
@@ -46,7 +52,7 @@ export function AlertsPage({ location, alerts }) {
               <small>LIVE FEED</small>
               <h2>Active warnings</h2>
             </div>
-            <Bell size={20} />
+            <NotificationBing size={20} variant="TwoTone" />
           </div>
 
           {list.map((alert, index) => (
@@ -56,11 +62,11 @@ export function AlertsPage({ location, alerts }) {
             >
               <div className="full-icon">
                 {index === 0 ? (
-                  <CloudRain size={19} />
+                  <CloudDrizzle size={20} variant="TwoTone" />
                 ) : index === 1 ? (
-                  <Mountain size={19} />
+                  <Danger size={20} variant="TwoTone" />
                 ) : (
-                  <AlertTriangle size={19} />
+                  <Warning2 size={20} variant="TwoTone" />
                 )}
               </div>
 
@@ -74,7 +80,7 @@ export function AlertsPage({ location, alerts }) {
                 <p>{alert.detail}</p>
               </div>
 
-              <ChevronRight size={17} />
+              <ArrowRight2 size={16} variant="TwoTone" />
             </article>
           ))}
         </section>
@@ -97,7 +103,7 @@ export function AlertsPage({ location, alerts }) {
 
           <button className="primary">
             Acknowledge alerts
-            <Check size={15} />
+            <ShieldTick size={16} variant="TwoTone" />
           </button>
         </aside>
       </div>

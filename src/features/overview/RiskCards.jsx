@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ArrowRight2 } from "iconsax-react";
 
 export function RiskCards({ risks }) {
   return (
@@ -11,7 +11,7 @@ export function RiskCards({ risks }) {
 
         <button>
           Detailed analysis
-          <ChevronRight size={14} />
+          <ArrowRight2 size={14} variant="TwoTone" />
         </button>
       </div>
 
@@ -23,7 +23,7 @@ export function RiskCards({ risks }) {
             <article className="risk-card" key={risk.name}>
               {/* ICON */}
               <div className={`risk-icon ${risk.level.toLowerCase()}`}>
-                <Icon size={18} />
+                <Icon size={20} variant="TwoTone" />
               </div>
 
               {/* NAME + LEVEL */}

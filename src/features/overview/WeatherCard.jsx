@@ -1,4 +1,4 @@
-import { CloudRain, Droplets, Wind, Gauge } from "lucide-react";
+import { CloudDrizzle, Drop, Wind2, Timer } from "iconsax-react";
 
 export function WeatherCard({ weather }) {
   return (
@@ -8,7 +8,7 @@ export function WeatherCard({ weather }) {
           <small>CURRENT CONDITIONS</small>
           <h2>Weather</h2>
         </div>
-        <CloudRain size={20} />
+        <CloudDrizzle size={22} variant="TwoTone" />
       </div>
 
       {/* TEMPERATURE */}
@@ -22,25 +22,25 @@ export function WeatherCard({ weather }) {
       {/* WEATHER DETAILS */}
       <div className="weather-list">
         <div>
-          <Droplets />
+          <Drop size={18} variant="TwoTone" />
           <span>Rain probability</span>
           <b>{weather.rainfall}%</b>
         </div>
 
         <div>
-          <Wind />
+          <Wind2 size={18} variant="TwoTone" />
           <span>Wind</span>
           <b>{weather.wind} km/h</b>
         </div>
 
         <div>
-          <Droplets />
+          <Drop size={18} variant="TwoTone" />
           <span>Humidity</span>
           <b>{weather.humidity}%</b>
         </div>
 
         <div>
-          <Gauge />
+          <Timer size={18} variant="TwoTone" />
           <span>Pressure</span>
           <b>{weather.pressure} hPa</b>
         </div>

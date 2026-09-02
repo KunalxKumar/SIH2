@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { Bell, Smartphone, Languages, Globe2, MapPin, Shield } from "lucide-react";
+import {
+  NotificationBing,
+  Mobile,
+  LanguageSquare,
+  Global,
+  Location,
+  ShieldTick,
+} from "iconsax-react";
 
 export function SettingsPage() {
   const [alerts, setAlerts] = useState(true);
@@ -24,7 +31,7 @@ export function SettingsPage() {
 
           <div className="setting">
             <div className="set-icon">
-              <Bell size={17} />
+              <NotificationBing size={18} variant="TwoTone" />
             </div>
 
             <div>
@@ -44,7 +51,7 @@ export function SettingsPage() {
 
           <div className="setting">
             <div className="set-icon">
-              <Smartphone size={17} />
+              <Mobile size={18} variant="TwoTone" />
             </div>
 
             <div>
@@ -63,7 +70,7 @@ export function SettingsPage() {
 
           <div className="setting">
             <div className="set-icon">
-              <Languages size={17} />
+              <LanguageSquare size={18} variant="TwoTone" />
             </div>
 
             <div>
@@ -83,7 +90,7 @@ export function SettingsPage() {
 
           <div className="setting">
             <div className="set-icon">
-              <Globe2 size={17} />
+              <Global size={18} variant="TwoTone" />
             </div>
 
             <div>
@@ -102,7 +109,7 @@ export function SettingsPage() {
 
           <div className="setting">
             <div className="set-icon">
-              <MapPin size={17} />
+              <Location size={18} variant="TwoTone" />
             </div>
 
             <div>
@@ -118,7 +125,7 @@ export function SettingsPage() {
 
           <div className="setting">
             <div className="set-icon">
-              <Shield size={17} />
+              <ShieldTick size={18} variant="TwoTone" />
             </div>
 
             <div>

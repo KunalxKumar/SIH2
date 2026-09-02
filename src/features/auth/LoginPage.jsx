@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mic } from "lucide-react";
+import { Microphone2 } from "iconsax-react";
 
 export function LoginPage({ onLogin }) {
   const [listening, setListening] = useState(false);
@@ -23,7 +23,7 @@ export function LoginPage({ onLogin }) {
           onClick={handleLogin}
           aria-label="Speak to login"
         >
-          <Mic size={52} className="mic-icon" />
+          <Microphone2 size={54} variant="TwoTone" className="mic-icon" />
           <div className="pulse-ring"></div>
         </button>
 

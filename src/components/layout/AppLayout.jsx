@@ -1,4 +1,4 @@
-import { LocateFixed } from "lucide-react";
+import { Gps } from "iconsax-react";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 
@@ -42,7 +42,7 @@ export function AppLayout({
             <div className="radar-spinner" aria-hidden="true">
               <span className="radar-ring"></span>
               <span className="radar-sweep-beam"></span>
-              <LocateFixed size={15} className="radar-icon" />
+              <Gps size={16} variant="TwoTone" className="radar-icon" />
             </div>
             <div className="gps-loading-text">
               <strong>Acquiring Satellite Telemetry</strong>

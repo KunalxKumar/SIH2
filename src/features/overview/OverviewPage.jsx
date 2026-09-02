@@ -1,9 +1,7 @@
-import { MapPin, ShieldAlert, ChevronRight } from "lucide-react";
+import { Location, Danger, ArrowRight2, Cpu, MessageText } from "iconsax-react";
 import { RiskMap } from "../../components/maps/RiskMap";
 import { WeatherCard } from "./WeatherCard";
 import { RiskCards } from "./RiskCards";
-import { AlertsPreview } from "./AlertsPreview";
-import { AdvisorPreview } from "./AdvisorPreview";
 
 export function OverviewPage({ location, data, setActive }) {
   return (
@@ -20,7 +18,7 @@ export function OverviewPage({ location, data, setActive }) {
         </div>
 
         <div className="location-pill">
-          <MapPin size={15} />
+          <Location size={16} variant="TwoTone" />
           <b>{location.name}</b>, {location.region}
         </div>
       </div>
@@ -51,13 +49,58 @@ export function OverviewPage({ location, data, setActive }) {
 
       {/* ALERTS + AI */}
       <div className="bottom-grid">
-        <AlertsPreview alerts={data.alerts} setActive={setActive} />
-        <AdvisorPreview location={location} setActive={setActive} />
+        {/* ACTIVE ALERTS PREVIEW */}
+        <section className="card">
+          <div className="section-head compact">
+            <div>
+              <small>ACTIVE ALERTS</small>
+              <h2>What needs attention</h2>
+            </div>
+            <button onClick={() => setActive("alerts")}>
+              View all
+              <ArrowRight2 size={14} variant="TwoTone" />
+            </button>
+          </div>
+
+          {data.alerts.map((alert) => (
+            <div className="alert-row" key={alert.title}>
+              <i className={`severity ${alert.level.toLowerCase()}`} />
+              <div>
+                <strong>{alert.title}</strong>
+                <span>{alert.time}</span>
+                <p>{alert.detail}</p>
+              </div>
+              <ArrowRight2 size={16} variant="TwoTone" />
+            </div>
+          ))}
+        </section>
+
+        {/* AI ADVISOR PREVIEW */}
+        <section className="card advisor">
+          <div className="advisor-title">
+            <div className="ai-icon">
+              <Cpu size={20} variant="TwoTone" />
+            </div>
+            <div>
+              <small>AI ADVISOR</small>
+              <h2>Ask about this location</h2>
+            </div>
+          </div>
+          <p>
+            Ask whether travel is safe, what hazards are developing, or how weather
+            may affect farming.
+          </p>
+          <button onClick={() => setActive("ai")}>
+            <MessageText size={18} variant="TwoTone" />
+            <span>Will it be safe to travel to {location.name} tomorrow?</span>
+            <ArrowRight2 size={16} variant="TwoTone" />
+          </button>
+        </section>
       </div>
 
       {/* DECISION SIGNAL */}
       <div className="decision">
-        <ShieldAlert size={20} />
+        <Danger size={22} variant="TwoTone" />
         <div>
           <small>CURRENT DECISION SIGNAL</small>
           <strong>
@@ -67,7 +110,7 @@ export function OverviewPage({ location, data, setActive }) {
 
         <button onClick={() => setActive("risk")}>
           Open risk analysis
-          <ChevronRight size={15} />
+          <ArrowRight2 size={16} variant="TwoTone" />
         </button>
       </div>
     </div>
