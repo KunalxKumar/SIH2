@@ -1,5 +1,13 @@
 import { useState, useRef, useEffect } from "react";
-import { HambergerMenu, MessageText, Gps, NotificationBing } from "iconsax-react";
+import {
+  HambergerMenu,
+  MessageText,
+  Gps,
+  NotificationBing,
+  Danger,
+  TrendDown,
+  Wind2,
+} from "iconsax-react";
 import { SearchBar } from "./SearchBar";
 
 export function Topbar({
@@ -198,12 +206,13 @@ export function Topbar({
                     fontSize: "11px",
                     color: "var(--muted)",
                     display: "flex",
-                    gap: "8px",
+                    gap: "10px",
+                    alignItems: "flex-start",
                   }}
                 >
-                  <span style={{ fontSize: "14px" }}>⚠️</span>
+                  <Danger size={16} variant="TwoTone" style={{ color: "var(--bauhaus-red)", flexShrink: 0, marginTop: "2px" }} />
                   <span>
-                    <strong>Heavy Rainfall Alert:</strong> Expected 45mm rain
+                    <strong style={{ color: "#ffffff" }}>Heavy Rainfall Alert:</strong> Expected 45mm rain
                     over the next 6 hours in {location?.name}.
                   </span>
                 </li>
@@ -214,12 +223,13 @@ export function Topbar({
                     fontSize: "11px",
                     color: "var(--muted)",
                     display: "flex",
-                    gap: "8px",
+                    gap: "10px",
+                    alignItems: "flex-start",
                   }}
                 >
-                  <span style={{ fontSize: "14px" }}>📉</span>
+                  <TrendDown size={16} variant="TwoTone" style={{ color: "var(--bauhaus-yellow)", flexShrink: 0, marginTop: "2px" }} />
                   <span>
-                    <strong>Temperature Drop:</strong> Nightly lows dropping to
+                    <strong style={{ color: "#ffffff" }}>Temperature Drop:</strong> Nightly lows dropping to
                     12°C. Protect sensitive crops.
                   </span>
                 </li>
@@ -229,12 +239,13 @@ export function Topbar({
                     fontSize: "11px",
                     color: "var(--muted)",
                     display: "flex",
-                    gap: "8px",
+                    gap: "10px",
+                    alignItems: "flex-start",
                   }}
                 >
-                  <span style={{ fontSize: "14px" }}>🌬️</span>
+                  <Wind2 size={16} variant="TwoTone" style={{ color: "var(--bauhaus-blue)", flexShrink: 0, marginTop: "2px" }} />
                   <span>
-                    <strong>Wind Advisory:</strong> High winds up to 25km/h
+                    <strong style={{ color: "#ffffff" }}>Wind Advisory:</strong> High winds up to 25km/h
                     expected tomorrow morning.
                   </span>
                 </li>
