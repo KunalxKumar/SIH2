@@ -1,0 +1,3 @@
+Currently in **Tehri Garhwal**, atmospheric conditions indicate **overcast** with a temperature of **23.1°C** (feels like 28.5°C). Relative humidity is measured at **98.0%** with gentle winds around **0.3 km/h** and **0.0 mm** of active rainfall recorded by Open-Meteo telemetry.
+
+Regarding geological and hydrological safety, the deterministic risk engine evaluates **flood** probability at **0%** (Very High confidence level). Weather conditions are normal in Tehri Garhwal. No immediate action required. If you are traveling through mountain corridors or high-altitude passes today, keep a close watch on local visibility and sudden cloud movements.
