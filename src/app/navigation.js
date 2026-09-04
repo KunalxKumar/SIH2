@@ -13,15 +13,10 @@ export const NAV_GROUPS = [
     ],
   },
   {
-    title: "DECISIONS",
+    title: "ANALYZE",
     items: [
       { id: "agriculture", label: "Agriculture" },
       { id: "ai", label: "AI Advisor" },
-    ],
-  },
-  {
-    title: "ANALYSIS",
-    items: [
       { id: "climate", label: "Climate" },
     ],
   },

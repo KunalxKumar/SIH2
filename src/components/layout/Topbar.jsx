@@ -71,40 +71,19 @@ export function Topbar({
       <div className="top-right">
         {active === "ai" && (
           <button
+            className="topbar-icon-button"
             onClick={onToggleHistory}
-            style={{
-              background: "rgba(0,0,0,0.05)",
-              border: "none",
-              color: "var(--ink)",
-              cursor: "pointer",
-              width: "36px",
-              height: "36px",
-              borderRadius: "8px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
             aria-label="Toggle chat history"
           >
             <MessageText size={20} variant="TwoTone" />
           </button>
         )}
 
-        <div style={{ position: "relative" }} ref={locRef}>
+        <div className="topbar-popover-wrap" ref={locRef}>
           <button
             className="location-code-box"
             onClick={() => setShowLocMenu(!showLocMenu)}
             title={location?.name}
-            style={{
-              background: "rgba(0,0,0,0.05)",
-              border: "none",
-              color: "var(--ink)",
-              cursor: "pointer",
-              padding: "4px 8px",
-              borderRadius: "6px",
-              fontSize: "12px",
-              fontWeight: "bold",
-            }}
           >
             {locCode}
           </button>
@@ -115,27 +94,9 @@ export function Topbar({
               initial={{ opacity: 0, y: -6, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.16 }}
-              style={{
-                position: "absolute",
-                top: "100%",
-                right: 0,
-                marginTop: "8px",
-                background: "var(--surface)",
-                border: "1px solid var(--line)",
-                padding: "12px",
-                borderRadius: "8px",
-                boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
-                width: "200px",
-                zIndex: 1000,
-              }}
+              className="topbar-dropdown location-dropdown"
             >
-              <p
-                style={{
-                  margin: "0 0 10px 0",
-                  fontSize: "13px",
-                  color: "var(--ink)",
-                }}
-              >
+              <p className="dropdown-current-location">
                 <strong>Current:</strong> {location?.name}
               </p>
               <button
@@ -143,21 +104,12 @@ export function Topbar({
                   onUseCurrentLocation();
                   setShowLocMenu(false);
                 }}
-                style={{
-                  width: "100%",
-                  padding: "8px",
-                  border: "none",
-                  background: "var(--primary)",
-                  color: "white",
-                  borderRadius: "6px",
-                  fontSize: "11px",
-                  cursor: "pointer",
-                }}
+                className="dropdown-primary-action"
               >
                 <Gps
                   size={16}
                   variant="TwoTone"
-                  style={{ verticalAlign: "middle", marginRight: "5px" }}
+                  className="dropdown-action-icon"
                 />
                 Use my location
               </button>
@@ -171,7 +123,7 @@ export function Topbar({
           GPS active
         </span>
 
-        <div style={{ position: "relative" }} ref={notifRef}>
+        <div className="topbar-popover-wrap" ref={notifRef}>
           <button
             className="bell"
             onClick={() => setShowNotifications(!showNotifications)}
@@ -187,83 +139,38 @@ export function Topbar({
               initial={{ opacity: 0, y: -6, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.16 }}
-              style={{
-                position: "absolute",
-                top: "100%",
-                right: 0,
-                marginTop: "8px",
-                background: "var(--surface)",
-                border: "1px solid var(--line)",
-                padding: "0",
-                borderRadius: "8px",
-                boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
-                width: "260px",
-                zIndex: 1000,
-                overflow: "hidden",
-              }}
+              className="topbar-dropdown notification-dropdown"
             >
-              <div
-                style={{
-                  padding: "12px 14px",
-                  borderBottom: "1px solid var(--line)",
-                  background: "rgba(255,255,255,0.02)",
-                }}
-              >
-                <h3 style={{ margin: 0, fontSize: "13px", fontWeight: 600 }}>
+              <div className="notification-head">
+                <h3>
                   Updates for {location?.name}
                 </h3>
               </div>
-              <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+              <ul className="notification-list">
                 <li
-                  style={{
-                    padding: "12px 14px",
-                    borderBottom: "1px solid var(--line)",
-                    fontSize: "11px",
-                    color: "var(--ink-secondary)",
-                    lineHeight: "1.5",
-                    display: "flex",
-                    gap: "10px",
-                    alignItems: "flex-start",
-                  }}
+                  className="notification-item"
                 >
-                  <Danger size={16} variant="TwoTone" style={{ color: "var(--bauhaus-red)", flexShrink: 0, marginTop: "2px" }} />
+                  <Danger size={16} variant="TwoTone" className="notification-icon critical" />
                   <span>
-                    <strong style={{ color: "#ffffff", display: "block", marginBottom: "2px" }}>Heavy Rainfall Alert</strong> Expected 45mm rain
+                    <strong>Heavy Rainfall Alert</strong> Expected 45mm rain
                     over the next 6 hours in {location?.name}.
                   </span>
                 </li>
                 <li
-                  style={{
-                    padding: "12px 14px",
-                    borderBottom: "1px solid var(--line)",
-                    fontSize: "11px",
-                    color: "var(--ink-secondary)",
-                    lineHeight: "1.5",
-                    display: "flex",
-                    gap: "10px",
-                    alignItems: "flex-start",
-                  }}
+                  className="notification-item"
                 >
-                  <TrendDown size={16} variant="TwoTone" style={{ color: "var(--bauhaus-yellow)", flexShrink: 0, marginTop: "2px" }} />
+                  <TrendDown size={16} variant="TwoTone" className="notification-icon moderate" />
                   <span>
-                    <strong style={{ color: "#ffffff", display: "block", marginBottom: "2px" }}>Temperature Drop</strong> Nightly lows dropping to
+                    <strong>Temperature Drop</strong> Nightly lows dropping to
                     12°C. Protect sensitive crops.
                   </span>
                 </li>
                 <li
-                  style={{
-                    padding: "12px 14px",
-                    fontSize: "11px",
-                    color: "var(--ink-secondary)",
-                    lineHeight: "1.5",
-                    display: "flex",
-                    gap: "10px",
-                    alignItems: "flex-start",
-                  }}
+                  className="notification-item"
                 >
-                  <Wind2 size={16} variant="TwoTone" style={{ color: "var(--bauhaus-blue)", flexShrink: 0, marginTop: "2px" }} />
+                  <Wind2 size={16} variant="TwoTone" className="notification-icon info" />
                   <span>
-                    <strong style={{ color: "#ffffff", display: "block", marginBottom: "2px" }}>Wind Advisory</strong> High winds up to 25km/h
+                    <strong>Wind Advisory</strong> High winds up to 25km/h
                     expected tomorrow morning.
                   </span>
                 </li>
