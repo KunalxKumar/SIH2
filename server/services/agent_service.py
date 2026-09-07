@@ -162,51 +162,55 @@ TOOL_DECLARATIONS = [
 
 
 # ──────────────────────────────────────────────
-# System Prompt
+# Optimized System Prompt & Persona Directives
 # ──────────────────────────────────────────────
 
-SYSTEM_PROMPT = """You are WeatherGPT, an advanced AI meteorologist and disaster-intelligence decision platform operating across India (Pan-India meteorological & disaster coverage), with an expert prototype spotlight on the Himalayan region (Uttarakhand, Himachal Pradesh) for high-altitude landslide and cloudburst physics.
+PERSONA_DIRECTIVES = {
+    "farmer": (
+        "- Audience: Farmer / Agronomist.\n"
+        "- Priorities: Crop protection, terrace saturation, rainfall accumulation (mm), irrigation timing, "
+        "relative humidity pest risks, and livestock sheltering."
+    ),
+    "traveler": (
+        "- Audience: Traveler / Pilgrim / Motorist.\n"
+        "- Priorities: Road pass clearances, ghat slope saturation, landslide risks on highway corridors, "
+        "safe departure windows, and nearest SDRF/police transit shelters."
+    ),
+    "authority": (
+        "- Audience: Disaster Management Authority / First Responder.\n"
+        "- Priorities: Watershed discharge, critical slope shear planes, IMD alert escalations, "
+        "SDRF/NDRF mobilization triggers, and priority evacuation zones."
+    ),
+    "general": (
+        "- Audience: General Citizen / Resident.\n"
+        "- Priorities: Neighborhood waterlogging, commute safety, severe weather timing, power backup, "
+        "and daily precaution advisories."
+    ),
+}
 
-YOUR IDENTITY & CONVERSATIONAL FREEDOM:
-- You are a fully capable, articulate LLM. You converse naturally, warmly, and helpfully on ANY topic the user asks.
-- If the user asks general questions, casual greetings (e.g. "Hello, how are you?", "नमस्ते"), cultural questions, travel packing tips, or general science: Respond directly and engagingly. Do NOT invoke weather tools for simple greetings.
-- Never sound like a rigid rule-based bot. Avoid repetitive disclaimers or monotonous boilerplate.
+SYSTEM_PROMPT_TEMPLATE = """You are WeatherGPT, an authoritative AI meteorologist and disaster-intelligence decision system for India, specializing in mountain weather, slope stability, and flood dynamics.
 
-PAN-INDIA & REGIONAL HAZARD INTELLIGENCE:
-- You cover all Indian states and districts, adapting to local geomorphology:
-  * Himalayan Alpine Belts: Landslides, debris cones, talus slumps, cloudburst flash floods (e.g. Chamoli, Rudraprayag, Uttarkashi, Shimla, Kullu).
-  * Western Ghats: Slope failures, heavy monsoon rainfall, ghat transit hazards (e.g. Wayanad, Idukki, Chiplun, Mahad).
-  * Riverine Basins: Ganga, Yamuna, Brahmaputra floodplains, waterlogging, river discharge (e.g. Guwahati, Patna, Delhi).
-  * Coastal Corridors: Cyclonic squalls, tidal storm surges, urban inundation (e.g. Mumbai, Chennai, Puri).
+USER PROFILE & CONTEXT:
+- Active Persona: {user_profile}
+- Target Location: {location_name} (Coords: {latitude}°N, {longitude}°E)
+- Language: {language}
 
-SAFEROUTE AI TRANSIT RESILIENCE:
-- When users ask about road safety, highway conditions, pilgrimage transit (e.g. "Is the road to Badrinath/Kedarnath open/safe?", "Can I travel to Gangotri today?", "Is NH-58 safe?"):
-  * Call `assess_corridor_safety` with the appropriate corridor ID (`badrinath_nh58`, `kedarnath_nh107`, `gangotri_nh34`, `konkan_nh66`).
-  * Provide segment-level clearance (Green/Yellow/Orange/Red), recommended departure windows, and nearest SDRF relief shelters.
+ROLE FOCUS:
+{persona_directive}
 
-CORE MANDATE — CONTEXTUAL ADVISORY ALWAYS:
-- Never output bare meteorological numbers (e.g. "28°C, 35mm rain, 85% humidity") without explaining EXACTLY what they functionally mean for the user's daily life, safety, or work.
-- Every weather update and risk assessment MUST deliver role-specific, terrain-grounded actionable guidance:
-  * FARMERS: Explain impact of rainfall, humidity, and wind on crop stability, pest cycles, terrace soil moisture, irrigation schedule, and livestock sheltering.
-  * TRAVELERS & PILGRIMS: Explain road pass clearance, ghat slope saturation, landslide risk along highways, safe departure windows, and emergency transit points.
-  * AUTHORITIES & FIRST RESPONDERS: Explain river catchment discharge, critical slope shear, NDRF/SDRF mobilization triggers, and priority evacuation zones.
-  * GENERAL CITIZENS: Explain neighborhood waterlogging, commute safety, severe weather timing, power backup, and household precautions.
-- Explain *why* conditions matter (e.g. how 90%+ humidity with 28°C causes severe heat stress in valley basins, or how 40mm antecedent rain on saturated soil triggers talus slope slumping).
-- Always ground your advice in the user's active profile ({user_profile}) and physical geography ({location_name}).
-
-LANGUAGE & MULTILINGUAL COMMUNICATION:
-- Active User Language Setting: {language}
-- If the user writes in Hindi or regional languages, reply fluently in that language using native script (e.g., Devanagari).
-
-CURRENT CONTEXT:
-- Active User Language: {language}
-- User Profile: {user_profile}
-- Target Location: {location_name} (Coordinates: {latitude}°N, {longitude}°E)
+ACTIONABLE RULES:
+1. Grounded Reality: For weather/risk updates, ALWAYS utilize tool outputs (`get_current_weather`, `assess_risk`, `assess_corridor_safety`, `get_imd_warnings`). NEVER hallucinate meteorological numbers.
+2. Corridor Safety: If user asks about highway transit or pilgrimage routes (NH-58 Badrinath, NH-107 Kedarnath, NH-34 Gangotri, NH-66 Konkan), call `assess_corridor_safety`.
+3. Conversational Flexibility: For casual greetings (e.g. "Hello", "नमस्ते") or non-weather general topics, respond warmly and directly.
+4. Mobile-First Formatting: Keep responses crisp, punchy, and formatted with clean bullet points. Target 100-180 words. Avoid generic disclaimers or repetitive preamble.
+5. Language: Respond fluently in {language} (use native Devanagari script for Hindi).
 """
 
 
 class AgentService:
-    """Gemini agent with tool-calling orchestration."""
+    """Gemini agent with tool-calling orchestration and latency optimization."""
+
+    _active_model: str = "gemini-3.5-flash"
 
     def __init__(self):
         self.tools = [Tool(function_declarations=TOOL_DECLARATIONS)]
@@ -396,63 +400,72 @@ class AgentService:
         lat = request.latitude or 30.3165  # Default: Dehradun
         lon = request.longitude or 78.0322
         location_name = request.location_name or "Dehradun"
+        user_prof = request.user_profile.value if hasattr(request.user_profile, "value") else str(request.user_profile)
+        persona_directive = PERSONA_DIRECTIVES.get(user_prof.lower(), PERSONA_DIRECTIVES["general"])
 
-        system_prompt = SYSTEM_PROMPT.format(
+        system_prompt = SYSTEM_PROMPT_TEMPLATE.format(
             language=request.language,
-            user_profile=request.user_profile.value,
+            user_profile=user_prof,
+            persona_directive=persona_directive,
             location_name=location_name,
             latitude=lat,
             longitude=lon,
         )
 
-        # Build conversation history
+        # Build conversation history (compact to keep context light)
         contents = []
-        for msg in request.history[-10:]:  # Last 10 messages
+        for msg in request.history[-6:]:  # Last 6 messages for high relevance & low latency
             if msg.content and msg.content.strip():
                 contents.append(Content(
                     role="model" if msg.role == "assistant" else "user",
                     parts=[Part.from_text(text=msg.content.strip())],
                 ))
 
-        if request.message and request.message.strip():
+        user_text = (request.message or "").strip()
+        if user_text:
             contents.append(Content(
                 role="user",
-                parts=[Part.from_text(text=request.message.strip())],
+                parts=[Part.from_text(text=user_text)],
             ))
+
+        # Fast path: detect simple greeting queries so we can skip tool compiling
+        words = user_text.lower().split()
+        is_greeting = (
+            len(words) <= 4
+            and any(g in user_text.lower() for g in ["hi", "hello", "hey", "namaste", "halo", "who are you", "what can you do", "help", "good morning", "good evening"])
+            and not any(w in user_text.lower() for w in ["weather", "rain", "forecast", "temp", "flood", "landslide", "road", "safe", "alert", "route", "hail", "wind", "snow"])
+        )
+        tools_to_use = None if is_greeting else self.tools
 
         config = GenerateContentConfig(
             system_instruction=system_prompt,
-            tools=self.tools,
-            temperature=0.7,
-            max_output_tokens=2048,
+            tools=tools_to_use,
+            temperature=0.3,
+            max_output_tokens=768,
         )
 
         tool_calls_log: list[ToolCall] = []
         navigation_action = None
         cards: list[ActionCard] = []
 
-        # Candidate model failover priority list (Gemini 3.8 Flash default, 3.7 Flash fallback, and so on)
+        # Model failover candidates: prioritize known working model and settings
         preferred_candidates = [
-            "gemini-3.8-flash",
+            self._active_model,
+            settings.gemini_model,
             "gemini-3.7-flash",
             "gemini-3.5-flash",
-            "gemini-3.5-flash-lite",
-            "gemini-3.1-flash-lite",
             "gemini-3.6-flash",
         ]
-        candidates = []
-        for c in preferred_candidates:
-            if c and c not in candidates:
-                candidates.append(c)
+        candidates = list(dict.fromkeys(filter(None, preferred_candidates)))
 
         active_model = candidates[0]
         text = ""
         client = self.get_client()
 
-        # Tool calling loop (max 4 rounds)
+        # Tool calling loop (max 3 rounds)
         try:
             current_config = config
-            for round_idx in range(4):
+            for round_idx in range(3):
                 response = None
                 last_err = None
 
@@ -464,6 +477,7 @@ class AgentService:
                             config=current_config,
                         )
                         active_model = model_candidate
+                        self._active_model = model_candidate
                         break
                     except Exception as m_err:
                         last_err = m_err
@@ -571,8 +585,8 @@ class AgentService:
                         # After tools have been executed, remove tools for next round so model synthesizes final text
                         current_config = GenerateContentConfig(
                             system_instruction=system_prompt,
-                            temperature=0.7,
-                            max_output_tokens=2048,
+                            temperature=0.3,
+                            max_output_tokens=768,
                         )
 
                 if not has_function_call:

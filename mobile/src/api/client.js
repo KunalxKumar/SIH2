@@ -4,8 +4,9 @@ import { Platform, NativeModules } from 'react-native';
 let cachedWorkingHost = null;
 
 /**
- * Automatically determine the backend API host based on environment.
- * Supports web, Expo Go (exp://, http://), Android Emulator (10.0.2.2), and LAN IP (192.168.1.7).
+ * Automatically determine the backend API host dynamically based on environment.
+ * Extracts the host where Metro bundler is running (the host machine),
+ * or falls back to standard emulator/web hosts. Zero hardcoded IPs.
  */
 export function getAutoDetectedHost() {
   if (cachedWorkingHost) {
@@ -17,17 +18,27 @@ export function getAutoDetectedHost() {
     return window.location.hostname;
   }
 
-  // Metro bundler URL from NativeModules (e.g. http://192.168.1.7:8081/... or exp://192.168.1.7:8081/...)
+  // Native: Extract host from Metro bundle URL (e.g. exp://<machine-ip>:8081 or http://<machine-ip>:8081)
   const scriptURL = NativeModules?.SourceCode?.scriptURL;
   if (scriptURL) {
     const match = scriptURL.match(/^(?:https?|exp|exps):\/\/([^:/]+)/);
-    if (match && match[1] && match[1] !== 'localhost' && match[1] !== '127.0.0.1') {
+    if (
+      match &&
+      match[1] &&
+      match[1] !== 'localhost' &&
+      match[1] !== '127.0.0.1' &&
+      !match[1].startsWith('192.168.56.') // Exclude virtual hypervisor adapters
+    ) {
       return match[1];
     }
   }
 
-  // Known local development LAN IP
-  return '192.168.1.7';
+  // Android Emulator fallback
+  if (Platform.OS === 'android') {
+    return '10.0.2.2';
+  }
+
+  return 'localhost';
 }
 
 export const DEFAULT_API_URL = `http://${getAutoDetectedHost()}:8000/api/v1`;
@@ -35,14 +46,63 @@ export const DEFAULT_API_URL = `http://${getAutoDetectedHost()}:8000/api/v1`;
 export async function getApiBaseUrl() {
   try {
     const custom = await AsyncStorage.getItem('weathergpt_mobile_api_url');
-    if (custom && custom.trim().length > 0) return custom.trim();
+    if (custom && custom.trim().length > 0) return custom.trim().replace(/\/+$/, '');
   } catch {}
   return `http://${getAutoDetectedHost()}:8000/api/v1`;
 }
 
+/**
+ * Fast concurrent host discovery:
+ * If multiple possible hosts exist, races them with a tight 2s timeout.
+ * Whichever responds first is cached. No 45s hangs, no hardcoded IPs.
+ */
+export async function getResponsiveBaseUrl() {
+  try {
+    const custom = await AsyncStorage.getItem('weathergpt_mobile_api_url');
+    if (custom && custom.trim().length > 0) {
+      return custom.trim().replace(/\/+$/, '');
+    }
+  } catch {}
+
+  if (cachedWorkingHost) {
+    return `http://${cachedWorkingHost}:8000/api/v1`;
+  }
+
+  const primaryHost = getAutoDetectedHost();
+  const candidates = Array.from(
+    new Set([
+      primaryHost,
+      Platform.OS === 'android' ? '10.0.2.2' : null,
+      'localhost',
+      '127.0.0.1',
+    ].filter(Boolean))
+  );
+
+  if (candidates.length === 1) {
+    return `http://${candidates[0]}:8000/api/v1`;
+  }
+
+  try {
+    const winner = await Promise.any(
+      candidates.map(async (host) => {
+        const testUrl = `http://${host}:8000/api/v1/weather/current?lat=30.3165&lon=78.0322`;
+        const res = await fetchWithTimeout(testUrl, {}, 2000);
+        if (res.ok) {
+          cachedWorkingHost = host;
+          return `http://${host}:8000/api/v1`;
+        }
+        throw new Error(`Host ${host} unavailable`);
+      })
+    );
+    return winner;
+  } catch {
+    return `http://${primaryHost}:8000/api/v1`;
+  }
+}
+
 export async function setApiBaseUrl(url) {
   try {
-    await AsyncStorage.setItem('weathergpt_mobile_api_url', url.trim());
+    await AsyncStorage.setItem('weathergpt_mobile_api_url', url.trim().replace(/\/+$/, ''));
     cachedWorkingHost = null;
   } catch {}
 }
@@ -70,9 +130,9 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 25000) {
 }
 
 export async function fetchFullWeather(lat, lon) {
-  const baseUrl = await getApiBaseUrl();
+  const baseUrl = await getResponsiveBaseUrl();
   try {
-    const res = await fetchWithTimeout(`${baseUrl}/weather/full?lat=${lat}&lon=${lon}`, {}, 10000);
+    const res = await fetchWithTimeout(`${baseUrl}/weather/full?lat=${lat}&lon=${lon}`, {}, 8000);
     if (!res.ok) throw new Error(`Weather fetch failed: ${res.status}`);
     return await res.json();
   } catch (err) {
@@ -81,7 +141,7 @@ export async function fetchFullWeather(lat, lon) {
       const omRes = await fetchWithTimeout(
         `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,cloud_cover&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m&forecast_hours=24&timezone=auto`,
         {},
-        10000
+        8000
       );
       const data = await omRes.json();
       const current = data.current || {};
@@ -141,9 +201,9 @@ export async function fetchFullWeather(lat, lon) {
 }
 
 export async function fetchMultiHazardRisks(lat, lon) {
-  const baseUrl = await getApiBaseUrl();
+  const baseUrl = await getResponsiveBaseUrl();
   try {
-    const res = await fetchWithTimeout(`${baseUrl}/risk/assess/all?lat=${lat}&lon=${lon}`, {}, 10000);
+    const res = await fetchWithTimeout(`${baseUrl}/risk/assess/all?lat=${lat}&lon=${lon}`, {}, 8000);
     if (res.ok) return await res.json();
   } catch {}
 
@@ -175,9 +235,9 @@ export async function fetchMultiHazardRisks(lat, lon) {
 }
 
 export async function fetchCorridors() {
-  const baseUrl = await getApiBaseUrl();
+  const baseUrl = await getResponsiveBaseUrl();
   try {
-    const res = await fetchWithTimeout(`${baseUrl}/risk/corridors`, {}, 10000);
+    const res = await fetchWithTimeout(`${baseUrl}/risk/corridors`, {}, 8000);
     if (res.ok) return await res.json();
   } catch {}
 
@@ -235,56 +295,36 @@ export async function fetchCorridors() {
 
 /**
  * Send chat message to WeatherGPT AI decision agent.
- * Automatically tries candidate endpoints if the primary host is unreachable.
+ * Automatically connects to the dynamic responsive host with optimized latency.
  */
 export async function sendChatMessage(request) {
-  const hostCandidates = Array.from(
-    new Set([
-      getAutoDetectedHost(),
-      '192.168.1.7',
-      Platform.OS === 'android' ? '10.0.2.2' : null,
-      'localhost',
-      '127.0.0.1',
-    ].filter(Boolean))
-  );
-
-  let lastError = null;
-
-  for (const host of hostCandidates) {
-    const candidateBaseUrl = `http://${host}:8000/api/v1`;
-    try {
-      const res = await fetchWithTimeout(
-        `${candidateBaseUrl}/chat/message`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify(request),
+  const baseUrl = await getResponsiveBaseUrl();
+  try {
+    const res = await fetchWithTimeout(
+      `${baseUrl}/chat/message`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
         },
-        45000
-      );
+        body: JSON.stringify(request),
+      },
+      20000
+    );
 
-      if (res.ok) {
-        cachedWorkingHost = host;
-        return await res.json();
-      }
-
-      throw new Error(`Chat request returned HTTP ${res.status}`);
-    } catch (err) {
-      lastError = err;
-      // If it's not a connection failure (e.g. server answered with error), don't try other hosts
-      if (err.message && err.message.includes('HTTP')) {
-        break;
-      }
+    if (res.ok) {
+      return await res.json();
     }
+    throw new Error(`Chat request returned HTTP ${res.status}`);
+  } catch (err) {
+    console.warn('[Mobile API] sendChatMessage error:', err);
+    // Invalidate cached host so next attempt initiates fresh discovery
+    cachedWorkingHost = null;
+    return {
+      text: `⚠️ **Unable to communicate with WeatherGPT AI Agent**\n\nCould not reach the backend agent at \`${baseUrl}\`. Please verify:\n1. The FastAPI backend server is running on port 8000.\n2. Your device is connected to the same network.\n\n*(Error details: ${err?.message || 'Connection failed'})*`,
+      cards: [],
+      tool_calls: [],
+    };
   }
-
-  console.warn('[Mobile API] sendChatMessage error:', lastError);
-  return {
-    text: `⚠️ **Unable to communicate with WeatherGPT AI Agent**\n\nCould not reach the backend agent at \`http://${getAutoDetectedHost()}:8000\`. Please verify:\n1. The FastAPI backend server is running on port 8000.\n2. Your device is connected to the same network.\n\n*(Error details: ${lastError?.message || 'Connection failed'})*`,
-    cards: [],
-    tool_calls: [],
-  };
 }

@@ -9,7 +9,7 @@ from typing import List
 class Settings(BaseSettings):
     # API Keys & Models
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-3.8-flash"
+    gemini_model: str = "gemini-3.5-flash"
 
     # Voice AI Module (Dedicated Speech-to-Text & Text-to-Speech)
     voice_stt_provider: str = "local_whisper"  # "local_whisper" | "groq_whisper" | "openai_whisper"
