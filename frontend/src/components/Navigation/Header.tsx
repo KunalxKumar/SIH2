@@ -3,6 +3,7 @@ import { UTTARAKHAND_DISTRICTS, SUPPORTED_LANGUAGES } from '@/lib/constants';
 import { DistrictInfo, UserProfile } from '@/lib/types';
 import { MapPin, ShieldAlert, Mic, ChevronDown, Globe } from 'lucide-react';
 import { getTranslation } from '@/lib/translations';
+import { LocationSearchBar } from './LocationSearchBar';
 
 interface HeaderProps {
   currentDistrict: DistrictInfo;
@@ -14,6 +15,20 @@ interface HeaderProps {
   onProfileChange: (profile: UserProfile) => void;
 }
 
+// Pan-India representative disaster belts & transit nodes
+export const PAN_INDIA_LOCATIONS: DistrictInfo[] = [
+  { name: 'Wayanad, Kerala', lat: 11.6854, lon: 76.1320, elevation: '700m', flood_prone: true, landslide_prone: true },
+  { name: 'Idukki, Kerala', lat: 9.8500, lon: 76.9700, elevation: '1200m', flood_prone: true, landslide_prone: true },
+  { name: 'Mumbai, Maharashtra', lat: 19.0760, lon: 72.8777, elevation: '14m', flood_prone: true, landslide_prone: false },
+  { name: 'Chiplun, Maharashtra', lat: 17.5323, lon: 73.5186, elevation: '35m', flood_prone: true, landslide_prone: false },
+  { name: 'Shimla, HP', lat: 31.1048, lon: 77.1734, elevation: '2206m', flood_prone: false, landslide_prone: true },
+  { name: 'Kullu, HP', lat: 31.9579, lon: 77.1095, elevation: '1279m', flood_prone: true, landslide_prone: true },
+  { name: 'Guwahati, Assam', lat: 26.1445, lon: 91.7362, elevation: '55m', flood_prone: true, landslide_prone: false },
+  { name: 'New Delhi', lat: 28.6139, lon: 77.2090, elevation: '216m', flood_prone: true, landslide_prone: false },
+  { name: 'Patna, Bihar', lat: 25.5941, lon: 85.1376, elevation: '53m', flood_prone: true, landslide_prone: false },
+  { name: 'Chennai, Tamil Nadu', lat: 13.0827, lon: 80.2707, elevation: '6m', flood_prone: true, landslide_prone: false },
+];
+
 export const Header: React.FC<HeaderProps> = ({
   currentDistrict,
   onDistrictChange,
@@ -23,7 +38,6 @@ export const Header: React.FC<HeaderProps> = ({
   userProfile,
   onProfileChange,
 }) => {
-  const langObj = SUPPORTED_LANGUAGES.find((l) => l.code === currentLanguage) || SUPPORTED_LANGUAGES[0];
   const t = getTranslation(currentLanguage);
 
   return (
@@ -82,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
                   border: '1px solid rgba(56, 189, 248, 0.3)',
                 }}
               >
-                {t.header_tag}
+                Pan-India • Himalayan Spotlight
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
@@ -103,6 +117,13 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Right Controls: District Picker, Profile, Language Selector & Voice Pill */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {/* Pan-India / Global Location Search Bar */}
+          <LocationSearchBar
+            onLocationSelect={onDistrictChange}
+            placeholder={`Search location (e.g. Nainital, Kedarnath)...`}
+            style={{ width: '220px' }}
+          />
+
           {/* District Dropdown */}
           <div
             style={{
@@ -121,7 +142,8 @@ export const Header: React.FC<HeaderProps> = ({
             <select
               value={currentDistrict.name}
               onChange={(e) => {
-                const found = UTTARAKHAND_DISTRICTS.find((d) => d.name === e.target.value);
+                const allLocs = [...UTTARAKHAND_DISTRICTS, ...PAN_INDIA_LOCATIONS];
+                const found = allLocs.find((d) => d.name === e.target.value);
                 if (found) onDistrictChange(found);
               }}
               style={{
@@ -137,11 +159,20 @@ export const Header: React.FC<HeaderProps> = ({
                 fontWeight: 600,
               }}
             >
-              {UTTARAKHAND_DISTRICTS.map((d) => (
-                <option key={d.name} value={d.name} style={{ background: '#0d121d', color: '#ffffff' }}>
-                  {d.name} {d.landslide_prone ? '⛰️' : '🌊'}
-                </option>
-              ))}
+              <optgroup label="🏔️ Himalayan Prototype Showcase (Uttarakhand)" style={{ background: '#0d121d' }}>
+                {UTTARAKHAND_DISTRICTS.map((d) => (
+                  <option key={d.name} value={d.name} style={{ background: '#0d121d', color: '#ffffff' }}>
+                    {d.name} {d.landslide_prone ? '⛰️ Landslide' : '🌊 Flood'}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="🇮🇳 Pan-India Hazard Belts & Metros" style={{ background: '#0d121d' }}>
+                {PAN_INDIA_LOCATIONS.map((d) => (
+                  <option key={d.name} value={d.name} style={{ background: '#0d121d', color: '#ffffff' }}>
+                    {d.name} {d.landslide_prone ? '⛰️' : '🌊'}
+                  </option>
+                ))}
+              </optgroup>
             </select>
             <ChevronDown size={14} color="var(--text-muted)" style={{ position: 'absolute', right: '8px', pointerEvents: 'none' }} />
           </div>

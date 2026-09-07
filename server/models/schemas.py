@@ -42,6 +42,7 @@ class UserProfile(str, Enum):
     GENERAL = "general"
     FARMER = "farmer"
     AUTHORITY = "authority"
+    TRAVELER = "traveler"
 
 
 # ──────────────────────────────────────────────
@@ -192,16 +193,17 @@ class ActionCard(BaseModel):
     content: dict
     action_label: Optional[str] = None
     action_target: Optional[str] = None
+    description: Optional[str] = None
 
 
 class ChatRequest(BaseModel):
-    message: str
-    latitude: Optional[float] = None
-    longitude: Optional[float] = None
-    location_name: Optional[str] = None
+    message: str = Field(..., min_length=1, max_length=4000)
+    latitude: Optional[float] = Field(None, ge=-90, le=90)
+    longitude: Optional[float] = Field(None, ge=-180, le=180)
+    location_name: Optional[str] = Field(None, max_length=200)
     user_profile: UserProfile = UserProfile.GENERAL
-    language: str = "en"
-    history: list[ChatMessage] = []
+    language: str = Field("en", max_length=10)
+    history: list[ChatMessage] = Field(default=[], max_length=50)
 
 
 class ChatResponse(BaseModel):
@@ -222,3 +224,67 @@ class VoiceOnboardingResponse(BaseModel):
     transcription: str
     confidence: float
     greeting: str
+
+
+# ──────────────────────────────────────────────
+# SafeRoute AI — Mountain & National Corridor Schemas
+# ──────────────────────────────────────────────
+
+class CorridorSegmentRisk(BaseModel):
+    """Segment along a transit highway corridor."""
+    segment_id: str
+    from_point: str
+    to_point: str
+    coordinates: list[list[float]]  # [[lon, lat], ...]
+    length_km: float
+    elevation_m: int
+    rainfall_24h_mm: float
+    river_proximity: Optional[str] = None
+    river_discharge_m3s: Optional[float] = None
+    shear_zone_nearby: bool = False
+    shear_zone_name: Optional[str] = None
+    imd_alert: Optional[str] = None
+    hazard_score: float  # 0.0 - 1.0
+    clearance_status: str  # "green" | "yellow" | "orange" | "red"
+    advisory: str
+
+
+class CorridorRiskAssessment(BaseModel):
+    """Full route resilience evaluation for a transit corridor."""
+    corridor_id: str
+    name: str
+    highway_code: str
+    region: str
+    total_distance_km: float
+    overall_safety: str  # "Safe (Green Clearance)" | "Moderate Caution" | "High Hazard (Orange)" | "Closed / Red Alert"
+    composite_risk_score: float  # 0.0 - 1.0
+    critical_segments_count: int
+    recommended_departure_window: str
+    emergency_shelters: list[dict]
+    segments: list[CorridorSegmentRisk]
+    generated_at: datetime
+    simulated: bool = False
+
+
+class CorridorSummary(BaseModel):
+    """Brief metadata for corridor listing."""
+    corridor_id: str
+    name: str
+    highway_code: str
+    region: str
+    total_distance_km: float
+    primary_hazard: str
+    endpoint_a: str
+    endpoint_b: str
+
+
+class LocationSearchResult(BaseModel):
+    """Pan-India geocoded location result."""
+    name: str
+    district: str
+    state: str
+    country: str = "India"
+    latitude: float
+    longitude: float
+    elevation_m: Optional[float] = None
+

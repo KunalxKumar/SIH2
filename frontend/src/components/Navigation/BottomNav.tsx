@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Home, MessageSquareText, Map, Bell, Sparkles } from 'lucide-react';
+import { Home, MessageSquareText, Map, Bell } from 'lucide-react';
 import { getTranslation } from '@/lib/translations';
 
 export type ActiveTab = 'home' | 'chat' | 'map' | 'alerts';

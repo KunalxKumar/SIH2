@@ -43,5 +43,24 @@ async def get_full_weather(
 async def get_imd_warnings():
     """Get official real-time district warnings directly from the IMD website."""
     warnings = await weather_service.get_imd_district_warnings()
-    return {"source": "IMD (India Meteorological Department)", "warnings": warnings}
+    # Filter out redundant uppercase aliases so clients receive clean single entries
+    cleaned_warnings = {}
+    for k, v in warnings.items():
+        if isinstance(v, dict):
+            # Prefer clean district name or station ID as key
+            d_name = v.get("district", k)
+            if d_name not in cleaned_warnings:
+                cleaned_warnings[d_name] = v
+        elif k not in cleaned_warnings:
+            cleaned_warnings[k] = v
+    return {"source": "IMD (India Meteorological Department)", "warnings": cleaned_warnings}
+
+
+@router.get("/location/search")
+async def search_locations(
+    query: str = Query(..., min_length=1, description="Location search query"),
+    limit: int = Query(8, ge=1, le=20, description="Max results"),
+):
+    """Search any city, town, hill station, pilgrim shrine, or district across India and globally."""
+    return await weather_service.search_locations(query, limit=limit)
 

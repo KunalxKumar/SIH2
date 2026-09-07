@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "WeatherGPT",
+    "slug": "weathergpt-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#080B10",
+    "splash": {
+      "backgroundColor": "#080B10",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "WeatherGPT uses your microphone for voice dialect detection and hands-free emergency weather queries.",
+        "NSLocationWhenInUseUsageDescription": "WeatherGPT uses your live GPS coordinates to provide instant mountain hazard telemetry and corridor alerts."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#080B10",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "permissions": [
+        "RECORD_AUDIO",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ],
+      "usesCleartextTraffic": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}

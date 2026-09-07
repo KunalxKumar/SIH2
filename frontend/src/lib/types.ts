@@ -143,11 +143,12 @@ export interface NavigationAction {
 }
 
 export interface ActionCard {
-  card_type: 'weather' | 'risk' | 'map_link' | 'advisory';
+  card_type: 'weather' | 'risk' | 'map_link' | 'advisory' | 'corridor_safety' | 'alert' | string;
   title: string;
   content: Record<string, any>;
   action_label?: string | null;
   action_target?: string | null;
+  description?: string | null;
 }
 
 export interface ChatMessage {
@@ -193,4 +194,66 @@ export interface ChatResponse {
   navigation_action?: NavigationAction;
   cards?: ActionCard[];
 }
+
+export interface CorridorSegmentRisk {
+  segment_id: string;
+  from_point: string;
+  to_point: string;
+  coordinates: [number, number][]; // [[lon, lat], ...]
+  length_km: number;
+  elevation_m: number;
+  rainfall_24h_mm: number;
+  river_proximity?: string | null;
+  river_discharge_m3s?: number | null;
+  shear_zone_nearby: boolean;
+  shear_zone_name?: string | null;
+  imd_alert?: string | null;
+  hazard_score: number;
+  clearance_status: 'green' | 'yellow' | 'orange' | 'red';
+  advisory: string;
+}
+
+export interface CorridorRiskAssessment {
+  corridor_id: string;
+  name: string;
+  highway_code: string;
+  region: string;
+  total_distance_km: number;
+  overall_safety: string;
+  composite_risk_score: number;
+  critical_segments_count: number;
+  recommended_departure_window: string;
+  emergency_shelters: Array<{
+    name: string;
+    location: string;
+    km: number;
+    capacity: number;
+    phone: string;
+  }>;
+  segments: CorridorSegmentRisk[];
+  generated_at: string;
+  simulated: boolean;
+}
+
+export interface CorridorSummary {
+  corridor_id: string;
+  name: string;
+  highway_code: string;
+  region: string;
+  total_distance_km: number;
+  primary_hazard: string;
+  endpoint_a: string;
+  endpoint_b: string;
+}
+
+export interface LocationSearchResult {
+  name: string;
+  district: string;
+  state: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+  elevation_m?: number;
+}
+
 

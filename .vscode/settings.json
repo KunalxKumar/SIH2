@@ -1,1 +1,8 @@
-{}
+{
+  "typescript.tsdk": "frontend/node_modules/typescript/lib",
+  "eslint.workingDirectories": ["./frontend"],
+  "files.exclude": {
+    "**/.git": true,
+    "**/.next": true
+  }
+}

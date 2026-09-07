@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { fetchRiskMapGeoJSON } from '@/lib/api';
-import { RiskMapFeature, DistrictInfo } from '@/lib/types';
+import { fetchRiskMapGeoJSON, fetchCorridors, fetchCorridorAssessment } from '@/lib/api';
+import { RiskMapFeature, DistrictInfo, CorridorRiskAssessment } from '@/lib/types';
 import { UTTARAKHAND_DISTRICTS } from '@/lib/constants';
 import {
   DETAILED_DISTRICT_BOUNDARIES,
@@ -12,6 +12,8 @@ import {
   MOUNTAIN_RIVERS,
 } from '@/lib/uttarakhand_gis';
 import { DistrictDrawer } from './DistrictDrawer';
+import { CorridorDrawer } from './CorridorDrawer';
+import { LocationSearchBar } from '../Navigation/LocationSearchBar';
 import {
   Layers,
   Flame,
@@ -22,11 +24,14 @@ import {
   ChevronDown,
   Activity,
   Mountain,
+  Route,
+  Navigation,
 } from 'lucide-react';
 
 interface RiskMapProps {
   onAskAboutDistrict: (districtName: string, hazard: string) => void;
   currentDistrict?: DistrictInfo;
+  focusTarget?: any;
 }
 
 type BasemapStyle = 'satellite' | 'topo' | 'dark' | 'osm';
@@ -34,6 +39,7 @@ type BasemapStyle = 'satellite' | 'topo' | 'dark' | 'osm';
 export const RiskMap: React.FC<RiskMapProps> = ({
   onAskAboutDistrict,
   currentDistrict,
+  focusTarget,
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const leafletMapRef = useRef<any>(null);
@@ -45,12 +51,14 @@ export const RiskMap: React.FC<RiskMapProps> = ({
   const shrinesLayerGroupRef = useRef<any>(null);
   const riversLayerGroupRef = useRef<any>(null);
   const hotspotsLayerGroupRef = useRef<any>(null);
+  const corridorsLayerGroupRef = useRef<any>(null);
 
   // States
   const [activeBasemap, setActiveBasemap] = useState<BasemapStyle>('satellite');
   const [hazardFilter, setHazardFilter] = useState<'all' | 'flood' | 'landslide'>('all');
   const [isSimulating, setIsSimulating] = useState(false);
   const [selectedFeature, setSelectedFeature] = useState<RiskMapFeature | null>(null);
+  const [selectedCorridor, setSelectedCorridor] = useState<CorridorRiskAssessment | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Overlay Toggles
@@ -59,6 +67,7 @@ export const RiskMap: React.FC<RiskMapProps> = ({
   const [showRivers, setShowRivers] = useState(true);
   const [showHotspots, setShowHotspots] = useState(true);
   const [showDistricts, setShowDistricts] = useState(true);
+  const [showCorridors, setShowCorridors] = useState(true);
 
   // Selected Location from Quick-Jump
   const [selectedJumpTarget, setSelectedJumpTarget] = useState<string>('');
@@ -78,7 +87,7 @@ export const RiskMap: React.FC<RiskMapProps> = ({
           center: [30.3, 79.1],
           zoom: 8,
           minZoom: 6,
-          maxZoom: 16,
+          maxZoom: 18,
           zoomControl: false,
           attributionControl: false,
         });
@@ -87,13 +96,13 @@ export const RiskMap: React.FC<RiskMapProps> = ({
 
         const transparentPixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
-        // Pre-create Basemaps with maxNativeZoom to prevent Esri 'Zoom level not supported' tiles
-        // A) Satellite: Esri World Imagery + Carto Voyager Labels
+        // Pre-create Basemaps with maxNativeZoom configured to prevent Esri 'Zoom level not supported' tiles
+        // A) Satellite: Esri World Imagery (maxNativeZoom: 15 prevents "Zoom level not supported" in mountain regions) + Carto Labels
         const satBase = L.tileLayer(
           'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
           {
-            maxNativeZoom: 17,
-            maxZoom: 18,
+            maxNativeZoom: 15,
+            maxZoom: 19,
             errorTileUrl: transparentPixel,
           }
         );
@@ -101,37 +110,29 @@ export const RiskMap: React.FC<RiskMapProps> = ({
           'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',
           {
             subdomains: 'abcd',
-            maxNativeZoom: 18,
-            maxZoom: 18,
+            maxNativeZoom: 19,
+            maxZoom: 19,
             errorTileUrl: transparentPixel,
           }
         );
 
-        // B) Topographic Relief: Esri World Topo Map
+        // B) Topographic Relief: Esri World Topo Map (maxNativeZoom: 14 prevents Esri zoom warnings)
         const topoBase = L.tileLayer(
           'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
           {
-            maxNativeZoom: 16,
-            maxZoom: 18,
+            maxNativeZoom: 14,
+            maxZoom: 19,
             errorTileUrl: transparentPixel,
           }
         );
 
-        // C) Tactical Dark: Esri Dark Canvas Base + Dark Labels
+        // C) Tactical Dark: CartoDB Dark Matter (native zoom up to 19 without any zoom warning tiles)
         const darkBase = L.tileLayer(
-          'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-          {
-            maxNativeZoom: 16,
-            maxZoom: 18,
-            errorTileUrl: transparentPixel,
-          }
-        );
-        const darkLabels = L.tileLayer(
-          'https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png',
+          'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
           {
             subdomains: 'abcd',
-            maxNativeZoom: 18,
-            maxZoom: 18,
+            maxNativeZoom: 19,
+            maxZoom: 19,
             errorTileUrl: transparentPixel,
           }
         );
@@ -140,8 +141,8 @@ export const RiskMap: React.FC<RiskMapProps> = ({
         const osmBase = L.tileLayer(
           'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
           {
-            maxNativeZoom: 18,
-            maxZoom: 18,
+            maxNativeZoom: 19,
+            maxZoom: 19,
             errorTileUrl: transparentPixel,
           }
         );
@@ -149,7 +150,7 @@ export const RiskMap: React.FC<RiskMapProps> = ({
         basemapLayersRef.current = {
           satellite: [satBase, satLabels],
           topo: [topoBase],
-          dark: [darkBase, darkLabels],
+          dark: [darkBase],
           osm: [osmBase],
         };
 
@@ -161,6 +162,7 @@ export const RiskMap: React.FC<RiskMapProps> = ({
         shrinesLayerGroupRef.current = L.layerGroup().addTo(map);
         riversLayerGroupRef.current = L.layerGroup().addTo(map);
         hotspotsLayerGroupRef.current = L.layerGroup().addTo(map);
+        corridorsLayerGroupRef.current = L.layerGroup().addTo(map);
 
         leafletMapRef.current = map;
       }
@@ -204,7 +206,7 @@ export const RiskMap: React.FC<RiskMapProps> = ({
     []
   );
 
-  // Load / Reload District Risk Polygons
+  // Load / Reload District Risk Polygons with live Backend GeoJSON
   const loadDistrictPolygons = useCallback(async () => {
     if (!leafletMapRef.current) return;
     const L = (await import('leaflet')).default;
@@ -218,39 +220,51 @@ export const RiskMap: React.FC<RiskMapProps> = ({
     if (!showDistricts) return;
 
     try {
-      // Build realistic multi-vertex polygons for all 13 districts
-      const features: RiskMapFeature[] = DETAILED_DISTRICT_BOUNDARIES.map((dist) => {
-        const isCritical =
-          isSimulating && (dist.name === 'Chamoli' || dist.name === 'Rudraprayag' || dist.name === 'Uttarkashi');
-        const isWarning =
-          isSimulating && (dist.name === 'Tehri Garhwal' || dist.name === 'Pauri Garhwal');
-        const severity = isCritical ? 'critical' : isWarning ? 'warning' : 'info';
-        const prob = isCritical ? 0.92 : isWarning ? 0.68 : 0.12;
+      let features: RiskMapFeature[] = [];
+      try {
+        const geojson = await fetchRiskMapGeoJSON(hazardFilter, isSimulating);
+        if (geojson && geojson.features && geojson.features.length > 0) {
+          features = geojson.features;
+        }
+      } catch (apiErr) {
+        console.warn('[RiskMap] fetchRiskMapGeoJSON API notice, using fallback contours:', apiErr);
+      }
 
-        const hazardType =
-          dist.name === 'Dehradun' || dist.name === 'Haridwar' || dist.name === 'Udham Singh Nagar'
-            ? 'flood'
-            : 'landslide';
+      if (features.length === 0) {
+        // Fallback to detailed local polygon array
+        features = DETAILED_DISTRICT_BOUNDARIES.map((dist) => {
+          const isCritical =
+            isSimulating && (dist.name === 'Chamoli' || dist.name === 'Rudraprayag' || dist.name === 'Uttarkashi');
+          const isWarning =
+            isSimulating && (dist.name === 'Tehri Garhwal' || dist.name === 'Pauri Garhwal');
+          const severity = isCritical ? 'critical' : isWarning ? 'warning' : 'info';
+          const prob = isCritical ? 0.92 : isWarning ? 0.68 : 0.12;
 
-        return {
-          type: 'Feature',
-          geometry: {
-            type: 'Polygon',
-            coordinates: [dist.polygon],
-          },
-          properties: {
-            district: dist.name,
-            hazard_type: hazardType,
-            severity,
-            probability: prob,
-            confidence: isCritical ? 'very_high' : 'high',
-            elevation: dist.elevation_range,
-            advisory: isCritical
-              ? `FLASH FLOOD & CLOUDBURST SURGE: Extreme runoff in ${dist.name}. Evacuate low-lying riverbanks immediately. Char Dham convoys halted.`
-              : `Normal watershed condition in ${dist.name}. Telemetry within baseline thresholds.`,
-          },
-        };
-      });
+          const hazardType =
+            dist.name === 'Dehradun' || dist.name === 'Haridwar' || dist.name === 'Udham Singh Nagar'
+              ? 'flood'
+              : 'landslide';
+
+          return {
+            type: 'Feature',
+            geometry: {
+              type: 'Polygon',
+              coordinates: [dist.polygon],
+            },
+            properties: {
+              district: dist.name,
+              hazard_type: hazardType,
+              severity,
+              probability: prob,
+              confidence: isCritical ? 'very_high' : 'high',
+              elevation: dist.elevation_range,
+              advisory: isCritical
+                ? `FLASH FLOOD & CLOUDBURST SURGE: Extreme runoff in ${dist.name}. Evacuate low-lying riverbanks immediately. Char Dham convoys halted.`
+                : `Normal watershed condition in ${dist.name}. Telemetry within baseline thresholds.`,
+            },
+          };
+        });
+      }
 
       // Filter by hazard type if set
       const filteredFeatures = features.filter((f) => {
@@ -319,6 +333,96 @@ export const RiskMap: React.FC<RiskMapProps> = ({
       console.error('Error rendering district boundaries:', err);
     }
   }, [hazardFilter, isSimulating, showDistricts]);
+
+  // Load SafeRoute AI Corridors Layer
+  const loadCorridors = useCallback(async () => {
+    if (!leafletMapRef.current || !corridorsLayerGroupRef.current) return;
+    const L = (await import('leaflet')).default;
+    const group = corridorsLayerGroupRef.current;
+    group.clearLayers();
+
+    if (!showCorridors) return;
+
+    try {
+      const summaries = await fetchCorridors();
+      for (const summary of summaries) {
+        let assessment: CorridorRiskAssessment | null = null;
+        try {
+          assessment = await fetchCorridorAssessment(summary.corridor_id, isSimulating);
+        } catch (fetchErr) {
+          console.warn(`[RiskMap] Corridor fetch notice for ${summary.corridor_id}:`, fetchErr);
+        }
+
+        if (!assessment || !assessment.segments) continue;
+
+        // Draw each milestone segment
+        assessment.segments.forEach((seg) => {
+          const latlngs: [number, number][] = seg.coordinates.map(([lon, lat]) => [lat, lon]);
+          const segColor =
+            seg.clearance_status === 'red'
+              ? '#ef4444'
+              : seg.clearance_status === 'orange'
+              ? '#f97316'
+              : seg.clearance_status === 'yellow'
+              ? '#eab308'
+              : '#10b981';
+
+          // Background glow
+          const glow = L.polyline(latlngs as any, {
+            color: segColor,
+            weight: 9,
+            opacity: 0.38,
+          });
+          glow.addTo(group);
+
+          // Forefront highway line
+          const line = L.polyline(latlngs as any, {
+            color: segColor,
+            weight: 4,
+            opacity: 0.95,
+          });
+
+          line.bindTooltip(
+            `<div style="padding: 4px 6px;">
+              <div style="font-weight: 800; color: #ffffff;">${summary.name} (${summary.highway_code})</div>
+              <div style="font-size: 0.72rem; color: #cbd5e1;">${seg.from_point} → ${seg.to_point}</div>
+              <div style="font-size: 0.72rem; font-weight: 700; color: ${segColor}; text-transform: uppercase;">
+                ${seg.clearance_status} Clearance • ${seg.rainfall_24h_mm} mm rain
+              </div>
+            </div>`,
+            { className: 'glass-panel', direction: 'top' }
+          );
+
+          line.on('click', () => setSelectedCorridor(assessment));
+          glow.on('click', () => setSelectedCorridor(assessment));
+
+          line.addTo(group);
+        });
+
+        // Milestone Start Marker
+        const firstSeg = assessment.segments[0];
+        if (firstSeg && firstSeg.coordinates.length > 0) {
+          const [startLon, startLat] = firstSeg.coordinates[0];
+          const isCrit = assessment.critical_segments_count > 0;
+          const startIcon = L.divIcon({
+            html: `<div style="background:${isCrit ? '#ef4444' : '#0284c7'};color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;border:2px solid #fff;box-shadow:0 0 12px ${isCrit ? '#ef4444' : '#0284c7'};cursor:pointer;">🛣️</div>`,
+            className: 'route-start-icon',
+            iconSize: [24, 24],
+            iconAnchor: [12, 12],
+          });
+          const startMarker = L.marker([startLat, startLon], { icon: startIcon });
+          startMarker.bindTooltip(`<strong>${summary.name}</strong><br/>Click to inspect transit resilience`, {
+            className: 'glass-panel',
+            direction: 'top',
+          });
+          startMarker.on('click', () => setSelectedCorridor(assessment));
+          startMarker.addTo(group);
+        }
+      }
+    } catch (e) {
+      console.warn('Error loading corridors:', e);
+    }
+  }, [showCorridors, isSimulating]);
 
   // Load Shrines Layer
   const loadShrines = useCallback(async () => {
@@ -561,18 +665,23 @@ export const RiskMap: React.FC<RiskMapProps> = ({
     setIsLoading(true);
     await Promise.all([
       loadDistrictPolygons(),
+      loadCorridors(),
       loadShrines(),
       loadRivers(),
       loadHotspots(),
       loadRadar(),
     ]);
     setIsLoading(false);
-  }, [loadDistrictPolygons, loadShrines, loadRivers, loadHotspots, loadRadar]);
+  }, [loadDistrictPolygons, loadCorridors, loadShrines, loadRivers, loadHotspots, loadRadar]);
 
   // Trigger layer updates when controls change
   useEffect(() => {
     loadDistrictPolygons();
   }, [loadDistrictPolygons]);
+
+  useEffect(() => {
+    loadCorridors();
+  }, [loadCorridors]);
 
   useEffect(() => {
     loadShrines();
@@ -590,13 +699,91 @@ export const RiskMap: React.FC<RiskMapProps> = ({
     loadRadar();
   }, [loadRadar]);
 
+  // Automatically fly to currentDistrict when selected/updated
+  useEffect(() => {
+    if (!leafletMapRef.current || !currentDistrict) return;
+    leafletMapRef.current.flyTo([currentDistrict.lat, currentDistrict.lon], 10, { duration: 1.2 });
+  }, [currentDistrict]);
+
+  // Handle cross-navigation focusTarget from Chat / Overview / Alerts
+  useEffect(() => {
+    if (!leafletMapRef.current || !focusTarget) return;
+    const map = leafletMapRef.current;
+
+    if (focusTarget.hazard || focusTarget.hazard_type) {
+      const h = String(focusTarget.hazard || focusTarget.hazard_type).toLowerCase();
+      if (h.includes('landslide')) setHazardFilter('landslide');
+      else if (h.includes('flood')) setHazardFilter('flood');
+    }
+
+    if (focusTarget.corridor_id || focusTarget.type === 'corridor') {
+      const cId = focusTarget.corridor_id || 'badrinath_nh58';
+      handleFlyToLocation(cId);
+      fetchCorridorAssessment(cId, false)
+        .then((corr) => {
+          if (corr) setSelectedCorridor(corr);
+        })
+        .catch((e) => console.warn('Corridor fetch notice:', e));
+      return;
+    }
+
+    const distName = focusTarget.district || focusTarget.name;
+    if (distName) {
+      handleFlyToLocation(distName);
+      const distMatch = DETAILED_DISTRICT_BOUNDARIES.find(
+        (d) => d.name.toLowerCase() === distName.toLowerCase() || distName.toLowerCase().includes(d.name.toLowerCase())
+      );
+      if (distMatch) {
+        setSelectedFeature({
+          type: 'Feature',
+          properties: {
+            district: distMatch.name,
+            hazard_type: focusTarget.hazard || 'landslide',
+            probability: 0.65,
+            severity: 'watch' as any,
+            confidence: 'high' as any,
+            advisory: `GIS telemetry focused on ${distMatch.name} (${distMatch.elevation_range}). Active monitoring maintained across major water basins and transit cuttings.`,
+            elevation: distMatch.elevation_range,
+          },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [distMatch.polygon],
+          },
+        });
+      }
+      return;
+    }
+
+    if (focusTarget.lat && focusTarget.lon) {
+      map.flyTo([focusTarget.lat, focusTarget.lon], 11, { duration: 1.4 });
+    }
+  }, [focusTarget]);
+
   // Handle Quick-Jump FlyTo
   const handleFlyToLocation = (targetName: string) => {
     if (!leafletMapRef.current || !targetName) return;
     const map = leafletMapRef.current;
     setSelectedJumpTarget(targetName);
 
-    // Check Shrines first
+    // Check Highway Corridors
+    if (targetName === 'badrinath_nh58') {
+      map.flyTo([30.4, 79.1], 9, { duration: 1.4 });
+      return;
+    }
+    if (targetName === 'kedarnath_nh107') {
+      map.flyTo([30.5, 79.0], 10, { duration: 1.4 });
+      return;
+    }
+    if (targetName === 'gangotri_nh34') {
+      map.flyTo([30.7, 78.5], 9, { duration: 1.4 });
+      return;
+    }
+    if (targetName === 'konkan_nh66') {
+      map.flyTo([18.1, 73.4], 8, { duration: 1.4 });
+      return;
+    }
+
+    // Check Shrines
     const shrine = CHAR_DHAM_SHRINES.find((s) => s.name === targetName);
     if (shrine) {
       map.flyTo([shrine.lat, shrine.lon], 11, { duration: 1.4 });
@@ -713,6 +900,17 @@ export const RiskMap: React.FC<RiskMapProps> = ({
             </button>
           </div>
 
+          {/* Direct Live Location Search on Map */}
+          <LocationSearchBar
+            onLocationSelect={(loc) => {
+              if (leafletMapRef.current) {
+                leafletMapRef.current.flyTo([loc.lat, loc.lon], 12, { duration: 1.4 });
+              }
+            }}
+            placeholder="Search on map..."
+            style={{ width: '190px' }}
+          />
+
           {/* Quick-Jump Dropdown */}
           <div
             className="glass-panel"
@@ -741,6 +939,12 @@ export const RiskMap: React.FC<RiskMapProps> = ({
               }}
             >
               <option value="" style={{ background: '#0f172a' }}>✈️ Fly to Location...</option>
+              <optgroup label="🛣️ SafeRoute Transit Corridors" style={{ background: '#0f172a' }}>
+                <option value="badrinath_nh58" style={{ background: '#0f172a' }}>🛣️ NH-58 Badrinath Corridor (298 km)</option>
+                <option value="kedarnath_nh107" style={{ background: '#0f172a' }}>🛣️ NH-107 Kedarnath Corridor (76 km)</option>
+                <option value="gangotri_nh34" style={{ background: '#0f172a' }}>🛣️ NH-34 Gangotri Corridor (242 km)</option>
+                <option value="konkan_nh66" style={{ background: '#0f172a' }}>🛣️ NH-66 Konkan Ghats (340 km)</option>
+              </optgroup>
               <optgroup label="Char Dham & Mountain Passes" style={{ background: '#0f172a' }}>
                 {CHAR_DHAM_SHRINES.map((s) => (
                   <option key={s.id} value={s.name} style={{ background: '#0f172a' }}>
@@ -864,6 +1068,16 @@ export const RiskMap: React.FC<RiskMapProps> = ({
             />
             <span>📍 13 District Polygons</span>
           </label>
+
+          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={showCorridors}
+              onChange={(e) => setShowCorridors(e.target.checked)}
+              style={{ accentColor: 'var(--accent-cyan)' }}
+            />
+            <span style={{ color: 'var(--accent-cyan)', fontWeight: 700 }}>🛣️ SafeRoute Corridors</span>
+          </label>
         </div>
       </div>
 
@@ -890,22 +1104,23 @@ export const RiskMap: React.FC<RiskMapProps> = ({
           boxShadow: '0 8px 24px rgba(0, 0, 0, 0.6)',
         }}
       >
-        <div style={{ fontWeight: 800, color: '#ffffff', marginBottom: '2px' }}>UTTARAKHAND RISK INDEX</div>
+        <div style={{ fontWeight: 800, color: '#ffffff', marginBottom: '2px' }}>METEOROLOGICAL RISK & ROUTE INDEX</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#ef4444', boxShadow: '0 0 8px #ef4444' }} />
-          <span>Critical Danger (≥ 80%)</span>
+          <span>Critical Danger / Road Closure</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#f97316' }} />
-          <span>Warning Stage (60% - 79%)</span>
+          <span>Warning Stage / Route Caution</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#10b981' }} />
-          <span>Normal Baseline (&lt; 35%)</span>
+          <span>Normal Baseline / Clear Route</span>
         </div>
         <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.1)', paddingTop: '4px', marginTop: '2px', display: 'flex', gap: '10px' }}>
+          <span>🛣️ Corridors</span>
           <span>🕉️ Shrines</span>
-          <span>🌊 Panch Prayag</span>
+          <span>🌊 Rivers</span>
           <span>⚠️ Hotspots</span>
         </div>
       </div>
@@ -915,6 +1130,16 @@ export const RiskMap: React.FC<RiskMapProps> = ({
         feature={selectedFeature}
         onClose={() => setSelectedFeature(null)}
         onAskAboutDistrict={onAskAboutDistrict}
+      />
+
+      {/* SafeRoute AI Corridor Resilience Drawer */}
+      <CorridorDrawer
+        assessment={selectedCorridor}
+        onClose={() => setSelectedCorridor(null)}
+        onAskAboutRoute={(name, status) => {
+          setSelectedCorridor(null);
+          onAskAboutDistrict(name, `corridor resilience status: ${status}`);
+        }}
       />
     </div>
   );

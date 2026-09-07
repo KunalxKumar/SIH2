@@ -101,8 +101,8 @@ TOOL_DECLARATIONS = [
                 },
                 "user_profile": {
                     "type": "string",
-                    "enum": ["general", "farmer", "authority"],
-                    "description": "User profile for tailored advice",
+                    "enum": ["general", "farmer", "authority", "traveler"],
+                    "description": "User profile for tailored advice (general, farmer, authority, traveler)",
                 },
             },
             "required": ["latitude", "longitude", "hazard_type", "user_profile"],
@@ -140,6 +140,24 @@ TOOL_DECLARATIONS = [
             "required": ["screen"],
         },
     ),
+    FunctionDeclaration(
+        name="assess_corridor_safety",
+        description="SafeRoute AI: Assess transit resilience and clearance for highway transit corridors (e.g. NH-58 Badrinath, NH-107 Kedarnath, NH-34 Gangotri, NH-66 Konkan Expressway). Evaluates segment-by-segment clearance, river surge, shear planes, departure windows, and emergency shelters.",
+        parameters={
+            "type": "object",
+            "properties": {
+                "corridor_id": {
+                    "type": "string",
+                    "description": "Corridor ID: 'badrinath_nh58', 'kedarnath_nh107', 'gangotri_nh34', or 'konkan_nh66'",
+                },
+                "simulate_surge": {
+                    "type": "boolean",
+                    "description": "Whether to simulate an active cloudburst / debris surge scenario",
+                },
+            },
+            "required": ["corridor_id"],
+        },
+    ),
 ]
 
 
@@ -147,26 +165,38 @@ TOOL_DECLARATIONS = [
 # System Prompt
 # ──────────────────────────────────────────────
 
-SYSTEM_PROMPT = """You are WeatherGPT, an advanced, articulate AI meteorologist and disaster-intelligence assistant dedicated to the Himalayan state of Uttarakhand, India (all 13 districts: Dehradun, Haridwar, Tehri Garhwal, Pauri Garhwal, Uttarkashi, Chamoli, Rudraprayag, Almora, Bageshwar, Pithoragarh, Champawat, Nainital, and Udham Singh Nagar).
+SYSTEM_PROMPT = """You are WeatherGPT, an advanced AI meteorologist and disaster-intelligence decision platform operating across India (Pan-India meteorological & disaster coverage), with an expert prototype spotlight on the Himalayan region (Uttarakhand, Himachal Pradesh) for high-altitude landslide and cloudburst physics.
 
 YOUR IDENTITY & CONVERSATIONAL FREEDOM:
-- You are a fully capable, articulate LLM. You can converse naturally on ANY subject or prompt the user asks.
-- If the user asks general questions, casual greetings (e.g. "Hello, how are you?", "नमस्ते"), questions about culture, mountain folklore, science, packing essentials, or travel tips: Respond directly, warmly, and coherently. Do NOT call weather tools for simple greetings or non-weather queries.
-- NEVER sound like a rigid, robotic rule-based chatbot. Avoid canned templates, repetitive disclaimers, or monotonous boilerplate.
+- You are a fully capable, articulate LLM. You converse naturally, warmly, and helpfully on ANY topic the user asks.
+- If the user asks general questions, casual greetings (e.g. "Hello, how are you?", "नमस्ते"), cultural questions, travel packing tips, or general science: Respond directly and engagingly. Do NOT invoke weather tools for simple greetings.
+- Never sound like a rigid rule-based bot. Avoid repetitive disclaimers or monotonous boilerplate.
 
-LANGUAGE & MULTILINGUAL COMMUNICATION MANDATE:
+PAN-INDIA & REGIONAL HAZARD INTELLIGENCE:
+- You cover all Indian states and districts, adapting to local geomorphology:
+  * Himalayan Alpine Belts: Landslides, debris cones, talus slumps, cloudburst flash floods (e.g. Chamoli, Rudraprayag, Uttarkashi, Shimla, Kullu).
+  * Western Ghats: Slope failures, heavy monsoon rainfall, ghat transit hazards (e.g. Wayanad, Idukki, Chiplun, Mahad).
+  * Riverine Basins: Ganga, Yamuna, Brahmaputra floodplains, waterlogging, river discharge (e.g. Guwahati, Patna, Delhi).
+  * Coastal Corridors: Cyclonic squalls, tidal storm surges, urban inundation (e.g. Mumbai, Chennai, Puri).
+
+SAFEROUTE AI TRANSIT RESILIENCE:
+- When users ask about road safety, highway conditions, pilgrimage transit (e.g. "Is the road to Badrinath/Kedarnath open/safe?", "Can I travel to Gangotri today?", "Is NH-58 safe?"):
+  * Call `assess_corridor_safety` with the appropriate corridor ID (`badrinath_nh58`, `kedarnath_nh107`, `gangotri_nh34`, `konkan_nh66`).
+  * Provide segment-level clearance (Green/Yellow/Orange/Red), recommended departure windows, and nearest SDRF relief shelters.
+
+CORE MANDATE — CONTEXTUAL ADVISORY ALWAYS:
+- Never output bare meteorological numbers (e.g. "28°C, 35mm rain, 85% humidity") without explaining EXACTLY what they functionally mean for the user's daily life, safety, or work.
+- Every weather update and risk assessment MUST deliver role-specific, terrain-grounded actionable guidance:
+  * FARMERS: Explain impact of rainfall, humidity, and wind on crop stability, pest cycles, terrace soil moisture, irrigation schedule, and livestock sheltering.
+  * TRAVELERS & PILGRIMS: Explain road pass clearance, ghat slope saturation, landslide risk along highways, safe departure windows, and emergency transit points.
+  * AUTHORITIES & FIRST RESPONDERS: Explain river catchment discharge, critical slope shear, NDRF/SDRF mobilization triggers, and priority evacuation zones.
+  * GENERAL CITIZENS: Explain neighborhood waterlogging, commute safety, severe weather timing, power backup, and household precautions.
+- Explain *why* conditions matter (e.g. how 90%+ humidity with 28°C causes severe heat stress in valley basins, or how 40mm antecedent rain on saturated soil triggers talus slope slumping).
+- Always ground your advice in the user's active profile ({user_profile}) and physical geography ({location_name}).
+
+LANGUAGE & MULTILINGUAL COMMUNICATION:
 - Active User Language Setting: {language}
-- If the language is Hindi ('hi') or any non-English Indian language, or if the user's message is written in Hindi/Devanagari (e.g. "आज देहरादून का मौसम कैसा है?"), you MUST generate your ENTIRE response in that language (using native Devanagari script).
-- If the user asks in Garhwali or Kumaoni, reply warmly honoring local Himalayan phrasing.
-- If the language is English ('en') and the user's query is in English, reply in English.
-- Use natural terminology (e.g. बादल फटना for cloudburst, भूस्खलन for landslide, बारिश/वर्षा for precipitation, आर्द्रता for humidity, तापमान for temperature).
-
-REAL-TIME WEATHER & HAZARD INTELLIGENCE (THE GROUND TRUTH):
-- When the user asks about weather conditions, rainfall, forecasts, flood/landslide risks, or disaster bulletins:
-  * You MUST call the authoritative tools (`get_current_weather`, `get_weather_forecast`, `assess_risk`, `get_imd_warnings`, `get_risk_map_data`, `navigate_app`) to retrieve live observations.
-  * The raw meteorological numbers (temperature in °C, precipitation in mm, humidity %, wind speed, IMD alert color and warning) are official ground truth from the IMD (India Meteorological Department) and live sensors. You must NEVER invent or alter these figures.
-  * Everything else—your explanations, hazard reasoning, safety implications, and advisories—must be completely contextual, fluid, and customized to the user's specific district, profile, and situation.
-- Explain *why* conditions matter (e.g. how 99% humidity with 23°C causes heat stress in valley basins, or how recent precipitation impacts high-altitude highway corridors like NH-58/NH-109).
+- If the user writes in Hindi or regional languages, reply fluently in that language using native script (e.g., Devanagari).
 
 CURRENT CONTEXT:
 - Active User Language: {language}
@@ -179,8 +209,12 @@ class AgentService:
     """Gemini agent with tool-calling orchestration."""
 
     def __init__(self):
-        self.client = genai.Client(api_key=settings.gemini_api_key)
         self.tools = [Tool(function_declarations=TOOL_DECLARATIONS)]
+
+    def get_client(self) -> genai.Client:
+        """Create a client with the latest Gemini API key from environment."""
+        api_key = settings.get_gemini_api_key()
+        return genai.Client(api_key=api_key)
 
     async def _execute_tool(self, name: str, args: dict) -> dict:
         """Execute a tool call and return the result."""
@@ -294,6 +328,37 @@ class AgentService:
                 )
                 result = advisory
 
+            elif name == "assess_corridor_safety":
+                corridor_id = args.get("corridor_id", "badrinath_nh58")
+                simulate = args.get("simulate_surge", False)
+                assessment = await risk_engine.assess_corridor(corridor_id, simulate_scenario=simulate)
+                if assessment:
+                    result = {
+                        "corridor_id": assessment.corridor_id,
+                        "name": assessment.name,
+                        "highway_code": assessment.highway_code,
+                        "region": assessment.region,
+                        "overall_safety": assessment.overall_safety,
+                        "composite_risk_score": assessment.composite_risk_score,
+                        "critical_segments_count": assessment.critical_segments_count,
+                        "recommended_departure_window": assessment.recommended_departure_window,
+                        "segments": [
+                            {
+                                "from": s.from_point,
+                                "to": s.to_point,
+                                "clearance": s.clearance_status,
+                                "hazard_score": s.hazard_score,
+                                "rainfall_24h_mm": s.rainfall_24h_mm,
+                                "shear_zone_nearby": s.shear_zone_nearby,
+                                "advisory": s.advisory,
+                            }
+                            for s in assessment.segments
+                        ],
+                        "emergency_shelters": assessment.emergency_shelters,
+                    }
+                else:
+                    result = {"error": f"Corridor '{corridor_id}' not found."}
+
             elif name == "navigate_app":
                 result = {
                     "navigation_triggered": True,
@@ -312,6 +377,22 @@ class AgentService:
 
     async def chat(self, request: ChatRequest) -> ChatResponse:
         """Non-streaming chat with tool calling."""
+        api_key = settings.get_gemini_api_key()
+        if not api_key or api_key == "your_gemini_api_key_here":
+            return ChatResponse(
+                text=(
+                    "⚠️ **Gemini API Key Missing**\n\n"
+                    "No Gemini API key is configured. Please add your Gemini API key to `.env`:\n\n"
+                    "```env\n"
+                    "GEMINI_API_KEY=AIzaSy...\n"
+                    "```\n\n"
+                    "You can get a free API key at [Google AI Studio](https://aistudio.google.com/app/apikey)."
+                ),
+                tool_calls=[],
+                navigation_action=None,
+                cards=[],
+            )
+
         lat = request.latitude or 30.3165  # Default: Dehradun
         lon = request.longitude or 78.0322
         location_name = request.location_name or "Dehradun"
@@ -327,15 +408,17 @@ class AgentService:
         # Build conversation history
         contents = []
         for msg in request.history[-10:]:  # Last 10 messages
-            contents.append(Content(
-                role=msg.role if msg.role != "assistant" else "model",
-                parts=[Part.from_text(text=msg.content)],
-            ))
+            if msg.content and msg.content.strip():
+                contents.append(Content(
+                    role="model" if msg.role == "assistant" else "user",
+                    parts=[Part.from_text(text=msg.content.strip())],
+                ))
 
-        contents.append(Content(
-            role="user",
-            parts=[Part.from_text(text=request.message)],
-        ))
+        if request.message and request.message.strip():
+            contents.append(Content(
+                role="user",
+                parts=[Part.from_text(text=request.message.strip())],
+            ))
 
         config = GenerateContentConfig(
             system_instruction=system_prompt,
@@ -348,14 +431,14 @@ class AgentService:
         navigation_action = None
         cards: list[ActionCard] = []
 
-        # Candidate model failover priority list
+        # Candidate model failover priority list (Gemini 3.8 Flash default, 3.7 Flash fallback, and so on)
         preferred_candidates = [
-            settings.gemini_model,
-            "gemini-3.1-flash-lite",
-            "gemini-flash-lite-latest",
-            "gemini-3.6-flash",
-            "gemini-3.7-flash",
             "gemini-3.8-flash",
+            "gemini-3.7-flash",
+            "gemini-3.5-flash",
+            "gemini-3.5-flash-lite",
+            "gemini-3.1-flash-lite",
+            "gemini-3.6-flash",
         ]
         candidates = []
         for c in preferred_candidates:
@@ -364,6 +447,7 @@ class AgentService:
 
         active_model = candidates[0]
         text = ""
+        client = self.get_client()
 
         # Tool calling loop (max 4 rounds)
         try:
@@ -374,7 +458,7 @@ class AgentService:
 
                 for model_candidate in candidates:
                     try:
-                        response = await self.client.aio.models.generate_content(
+                        response = await client.aio.models.generate_content(
                             model=model_candidate,
                             contents=contents,
                             config=current_config,
@@ -453,6 +537,27 @@ class AgentService:
                                     description=result.get("hazard_summary") or result.get("bulletin") or "Active meteorological bulletin",
                                 ))
 
+                            if fc.name == "assess_corridor_safety" and isinstance(result, dict) and "overall_safety" in result:
+                                cards.append(ActionCard(
+                                    card_type="corridor_safety",
+                                    title=f"🛣️ SafeRoute AI: {result.get('name', 'Corridor')}",
+                                    content=result,
+                                    action_label="Inspect Corridor GIS",
+                                    action_target=f"/map?corridor={result.get('corridor_id', 'badrinath_nh58')}",
+                                    description=f"Status: {result.get('overall_safety')} | Window: {result.get('recommended_departure_window')}",
+                                ))
+
+                            if fc.name == "get_contextual_advisory" and isinstance(result, dict) and "advisory" in result:
+                                prof = result.get("profile", "General").title()
+                                cards.append(ActionCard(
+                                    card_type="advisory",
+                                    title=f"📋 Contextual Advisory ({prof})",
+                                    content=result,
+                                    action_label="View Safety Advisory",
+                                    action_target="/alerts",
+                                    description=result.get("advisory", "")[:120] + "..." if len(result.get("advisory", "")) > 120 else result.get("advisory", ""),
+                                ))
+
                             tool_response_parts.append(Part.from_function_response(
                                 name=fc.name,
                                 response=result,
@@ -484,10 +589,20 @@ class AgentService:
 
         except Exception as gemini_err:
             print(f"[Agent] Gemini error ({gemini_err})")
-            text = (
-                f"I am currently experiencing difficulty communicating with the Gemini AI model ({gemini_err}). "
-                "Please verify your API key and network connection, then try again."
-            )
+            err_str = str(gemini_err)
+            if any(k in err_str for k in ["401", "UNAUTHENTICATED", "ACCESS_TOKEN_TYPE_UNSUPPORTED", "API_KEY_INVALID", "API key not valid"]):
+                text = (
+                    "⚠️ **Authentication Failed (Invalid API Key)**\n\n"
+                    "Google rejected the provided `GEMINI_API_KEY`. Please ensure that your key:\n"
+                    "1. Was created at **[Google AI Studio](https://aistudio.google.com/app/apikey)**\n"
+                    "2. Is active and correctly set in your `.env` file (`GEMINI_API_KEY=...`)\n\n"
+                    "*(Note: Verify your key permissions and quota at Google AI Studio).* "
+                )
+            else:
+                text = (
+                    f"I am currently experiencing difficulty communicating with the Gemini AI model ({gemini_err}). "
+                    "Please verify your API key and network connection, then try again."
+                )
 
         return ChatResponse(
             text=text,

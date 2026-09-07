@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { AlertTriangle, Bell, PhoneCall, Radio, WifiOff, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { fetchImdWarnings } from '@/lib/api';
 import { ImdWarningItem } from '@/lib/types';
@@ -26,7 +26,22 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ isSimulating, onOpenMap 
     loadWarnings();
   }, []);
 
-  const warningList = Object.values(imdWarnings);
+  const warningList = useMemo(() => {
+    const seen = new Set<string>();
+    const list: ImdWarningItem[] = [];
+    for (const item of Object.values(imdWarnings)) {
+      if (!item || !item.district) continue;
+      // Deduplicate by district + imd_id (or lowercase district if no imd_id)
+      const uniqueSig = item.imd_id
+        ? `${item.district.trim().toLowerCase()}_${item.imd_id}`
+        : item.district.trim().toLowerCase();
+      if (!seen.has(uniqueSig)) {
+        seen.add(uniqueSig);
+        list.push(item);
+      }
+    }
+    return list;
+  }, [imdWarnings]);
 
   return (
     <div style={{ maxWidth: '800px', margin: '0 auto', padding: '20px 16px 80px 16px' }}>
@@ -74,7 +89,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ isSimulating, onOpenMap 
         )}
 
         {warningList.length > 0 ? (
-          warningList.map((item) => {
+          warningList.map((item, idx) => {
             const isOrange = item.color_hex?.toUpperCase() === '#FFA500';
             const isRed = item.color_hex?.toUpperCase() === '#FF0000';
             const borderCol = isRed ? '#ef4444' : isOrange ? '#f97316' : '#eab308';
@@ -84,9 +99,11 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ isSimulating, onOpenMap 
               ? 'rgba(249, 115, 22, 0.12)'
               : 'rgba(234, 179, 8, 0.08)';
 
+            const itemKey = `${item.district}-${item.imd_id || ''}-${idx}`;
+
             return (
               <div
-                key={item.district}
+                key={itemKey}
                 className="glass-panel"
                 style={{
                   padding: '16px',

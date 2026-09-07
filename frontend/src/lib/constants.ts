@@ -1,6 +1,10 @@
 import { DistrictInfo } from './types';
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  (typeof window !== 'undefined' && window.location?.hostname
+    ? `http://${window.location.hostname}:8000/api/v1`
+    : 'http://localhost:8000/api/v1');
 
 export const UTTARAKHAND_DISTRICTS: DistrictInfo[] = [
   { name: 'Dehradun', lat: 30.3165, lon: 78.0322, elevation: 'High', flood_prone: true, landslide_prone: true },

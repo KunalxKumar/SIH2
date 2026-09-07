@@ -141,6 +141,33 @@ h1, h2, h3, h4, h5, h6 {
   50% { transform: translateY(-8px) rotate(2deg); }
 }
 
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes radarSweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes progressShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
 .pulse-live {
   animation: pulseGlow 2.5s infinite;
 }

@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Mic, Square, Volume2, Sparkles, CheckCircle2, ArrowRight, Globe2, X, AlertCircle } from 'lucide-react';
 import { SUPPORTED_LANGUAGES } from '@/lib/constants';
-import { detectVoiceLanguage } from '@/lib/api';
+import { detectVoiceLanguage, synthesizeSpeech } from '@/lib/api';
 import { VoiceOnboardingResponse } from '@/lib/types';
 
 interface VoiceOnboardingProps {
@@ -23,6 +23,38 @@ export const VoiceOnboarding: React.FC<VoiceOnboardingProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [audioLevel, setAudioLevel] = useState<number>(0);
+  const [isPlayingGreeting, setIsPlayingGreeting] = useState<boolean>(false);
+  const greetingAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  const handlePlayGreeting = async () => {
+    if (!result?.greeting) return;
+    if (isPlayingGreeting) {
+      if (greetingAudioRef.current) {
+        greetingAudioRef.current.pause();
+        greetingAudioRef.current = null;
+      }
+      setIsPlayingGreeting(false);
+      return;
+    }
+
+    try {
+      setIsPlayingGreeting(true);
+      const blob = await synthesizeSpeech(result.greeting, result.language_code);
+      if (!blob) {
+        setIsPlayingGreeting(false);
+        return;
+      }
+      const audioUrl = URL.createObjectURL(blob);
+      const audio = new Audio(audioUrl);
+      greetingAudioRef.current = audio;
+      audio.onended = () => setIsPlayingGreeting(false);
+      audio.onerror = () => setIsPlayingGreeting(false);
+      await audio.play();
+    } catch (e) {
+      console.warn('Greeting playback error:', e);
+      setIsPlayingGreeting(false);
+    }
+  };
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -56,11 +88,14 @@ export const VoiceOnboarding: React.FC<VoiceOnboardingProps> = ({
 
   useEffect(() => {
     if (!isOpen) {
-      setIsRecording(false);
-      setIsProcessing(false);
-      setResult(null);
-      setErrorMsg(null);
-      cleanupResources();
+      const timer = setTimeout(() => {
+        setIsRecording(false);
+        setIsProcessing(false);
+        setResult(null);
+        setErrorMsg(null);
+        cleanupResources();
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [isOpen, cleanupResources]);
 
@@ -278,7 +313,7 @@ export const VoiceOnboarding: React.FC<VoiceOnboardingProps> = ({
             Speak in Your Dialect or Language
           </h2>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-            Speak naturally in <strong>Garhwali</strong>, <strong>Kumaoni</strong>, <strong>Hindi</strong>, <strong>Hinglish</strong>, or <strong>English</strong>. Our Gemini AI engine accurately detects your words and dialect.
+            Speak naturally in <strong>Garhwali</strong>, <strong>Kumaoni</strong>, <strong>Hindi</strong>, <strong>Hinglish</strong>, or <strong>English</strong>. Our dedicated Voice AI engine accurately detects your words and dialect.
           </p>
         </div>
 
@@ -400,7 +435,7 @@ export const VoiceOnboarding: React.FC<VoiceOnboardingProps> = ({
               </div>
             ) : isProcessing ? (
               <span style={{ fontSize: '0.85rem', color: 'var(--accent-cyan)', fontWeight: 600 }}>
-                Gemini analyzing phonetics, dialect & vocabulary...
+                Voice AI analyzing phonetics, dialect & vocabulary...
               </span>
             ) : (
               <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
@@ -477,15 +512,40 @@ export const VoiceOnboarding: React.FC<VoiceOnboardingProps> = ({
               style={{
                 background: 'rgba(56, 189, 248, 0.08)',
                 borderLeft: '3px solid var(--accent-cyan)',
-                padding: '8px 12px',
+                padding: '10px 14px',
                 borderRadius: '0 8px 8px 0',
                 fontSize: '0.85rem',
                 color: '#e0f2fe',
                 fontWeight: 500,
                 marginBottom: '12px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
               }}
             >
-              {result.greeting}
+              <span>{result.greeting}</span>
+              <button
+                type="button"
+                onClick={handlePlayGreeting}
+                style={{
+                  background: 'rgba(56, 189, 248, 0.2)',
+                  border: '1px solid var(--accent-cyan)',
+                  borderRadius: '6px',
+                  color: 'var(--accent-cyan)',
+                  padding: '4px 10px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  fontSize: '0.72rem',
+                  fontWeight: 600,
+                  flexShrink: 0,
+                }}
+              >
+                <Volume2 size={13} />
+                <span>{isPlayingGreeting ? 'Stop' : 'Listen'}</span>
+              </button>
             </div>
 
             <button
