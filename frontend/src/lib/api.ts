@@ -1,4 +1,4 @@
-import { API_BASE_URL } from './constants';
+import { API_BASE_URL, DIRECT_BACKEND_URL } from './constants';
 import {
   WeatherResponse,
   RiskAssessment,
@@ -7,11 +7,31 @@ import {
   VoiceOnboardingResponse,
   ContextualAdvisoryResponse,
   ImdWarningItem,
+  HazardType,
 } from './types';
+
+/**
+ * High-resilience API caller that attempts same-origin Next.js proxy first,
+ * with seamless fallback to direct FastAPI server (port 8000) if proxy fails.
+ */
+async function apiFetch(path: string, options?: RequestInit): Promise<Response> {
+  try {
+    const res = await fetch(`${API_BASE_URL}${path}`, options);
+    if (!res.ok && res.status >= 500 && API_BASE_URL !== DIRECT_BACKEND_URL) {
+      throw new Error(`Proxy error ${res.status}`);
+    }
+    return res;
+  } catch (proxyErr) {
+    if (API_BASE_URL !== DIRECT_BACKEND_URL) {
+      return await fetch(`${DIRECT_BACKEND_URL}${path}`, options);
+    }
+    throw proxyErr;
+  }
+}
 
 export async function fetchFullWeather(lat: number, lon: number): Promise<WeatherResponse> {
   try {
-    const res = await fetch(`${API_BASE_URL}/weather/full?lat=${lat}&lon=${lon}`);
+    const res = await apiFetch(`/weather/full?lat=${lat}&lon=${lon}`);
     if (!res.ok) throw new Error(`Weather fetch failed: ${res.status}`);
     return await res.json();
   } catch (err) {
@@ -67,13 +87,13 @@ export async function fetchFullWeather(lat: number, lon: number): Promise<Weathe
 
 export async function fetchRiskAssessment(lat: number, lon: number, hazard: string = 'flood'): Promise<RiskAssessment> {
   try {
-    const res = await fetch(`${API_BASE_URL}/risk/assess?lat=${lat}&lon=${lon}&hazard=${hazard}`);
+    const res = await apiFetch(`/risk/assess?lat=${lat}&lon=${lon}&hazard=${hazard}`);
     if (!res.ok) throw new Error(`Risk fetch failed: ${res.status}`);
     return await res.json();
   } catch (err) {
     console.warn('[API] Backend risk error, using fallback assessment:', err);
     return {
-      hazard_type: hazard as any,
+      hazard_type: hazard as HazardType,
       probability: 0.12,
       confidence: 'high',
       severity: 'info',
@@ -89,7 +109,7 @@ export async function fetchRiskAssessment(lat: number, lon: number, hazard: stri
 
 export async function fetchRiskMapGeoJSON(hazard: string = 'all', simulate: boolean = false): Promise<RiskMapResponse> {
   try {
-    const res = await fetch(`${API_BASE_URL}/risk-map/geojson?hazard=${hazard}&simulate=${simulate}`);
+    const res = await apiFetch(`/risk-map/geojson?hazard=${hazard}&simulate=${simulate}`);
     if (!res.ok) throw new Error(`Risk map fetch failed: ${res.status}`);
     return await res.json();
   } catch (err) {
@@ -108,7 +128,7 @@ export async function fetchContextualAdvisory(
   profile: string = 'general'
 ): Promise<ContextualAdvisoryResponse> {
   try {
-    const res = await fetch(`${API_BASE_URL}/risk/advisory?lat=${lat}&lon=${lon}&hazard=${hazard}&profile=${profile}`);
+    const res = await apiFetch(`/risk/advisory?lat=${lat}&lon=${lon}&hazard=${hazard}&profile=${profile}`);
     if (!res.ok) throw new Error(`Advisory fetch failed: ${res.status}`);
     return await res.json();
   } catch (err) {
@@ -131,7 +151,7 @@ export async function fetchContextualAdvisory(
 
 export async function fetchImdWarnings(): Promise<Record<string, ImdWarningItem>> {
   try {
-    const res = await fetch(`${API_BASE_URL}/weather/imd-warnings`);
+    const res = await apiFetch('/weather/imd-warnings');
     if (!res.ok) throw new Error(`IMD warnings fetch failed: ${res.status}`);
     const data = await res.json();
     return data.warnings || {};
@@ -154,7 +174,7 @@ export async function sendChatMessage(request: {
   const timeoutId = setTimeout(() => controller.abort(), 65000);
 
   try {
-    const res = await fetch(`${API_BASE_URL}/chat/message`, {
+    const res = await apiFetch('/chat/message', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(request),
@@ -167,7 +187,7 @@ export async function sendChatMessage(request: {
     clearTimeout(timeoutId);
     console.warn('[API] Backend chat request failed:', err);
     return {
-      text: `Unable to connect to the WeatherGPT backend agent service. Please verify that the FastAPI backend server is running on http://localhost:8000 and try again.`,
+      text: `Unable to connect to the WeatherGPT backend agent service. Please verify that the FastAPI backend server is running and try again.`,
       tool_calls: [],
       cards: [],
     };
@@ -179,7 +199,7 @@ export async function detectVoiceLanguage(audioBlob: Blob): Promise<VoiceOnboard
     const formData = new FormData();
     formData.append('audio', audioBlob, 'recording.webm');
 
-    const res = await fetch(`${API_BASE_URL}/voice/detect-language`, {
+    const res = await apiFetch('/voice/detect-language', {
       method: 'POST',
       body: formData,
     });
@@ -205,11 +225,11 @@ export async function transcribeVoiceAudio(
     const formData = new FormData();
     formData.append('audio', audioBlob, 'recording.webm');
 
-    const url = language
-      ? `${API_BASE_URL}/voice/transcribe?language=${encodeURIComponent(language)}`
-      : `${API_BASE_URL}/voice/transcribe`;
+    const path = language
+      ? `/voice/transcribe?language=${encodeURIComponent(language)}`
+      : '/voice/transcribe';
 
-    const res = await fetch(url, {
+    const res = await apiFetch(path, {
       method: 'POST',
       body: formData,
     });
@@ -223,7 +243,7 @@ export async function transcribeVoiceAudio(
 
 export async function fetchCorridors(): Promise<import('./types').CorridorSummary[]> {
   try {
-    const res = await fetch(`${API_BASE_URL}/risk/corridors`);
+    const res = await apiFetch('/risk/corridors');
     if (!res.ok) throw new Error(`Corridors fetch failed: ${res.status}`);
     return await res.json();
   } catch (err) {
@@ -277,7 +297,7 @@ export async function fetchCorridorAssessment(
   corridorId: string,
   simulate: boolean = false
 ): Promise<import('./types').CorridorRiskAssessment> {
-  const res = await fetch(`${API_BASE_URL}/risk/corridor/${corridorId}?simulate=${simulate}`);
+  const res = await apiFetch(`/risk/corridor/${corridorId}?simulate=${simulate}`);
   if (!res.ok) throw new Error(`Corridor assessment failed: ${res.status}`);
   return await res.json();
 }
@@ -287,7 +307,7 @@ export async function resolveLocation(
   lon: number
 ): Promise<import('./types').LocationSearchResult> {
   try {
-    const res = await fetch(`${API_BASE_URL}/risk/location/resolve?lat=${lat}&lon=${lon}`);
+    const res = await apiFetch(`/risk/location/resolve?lat=${lat}&lon=${lon}`);
     if (res.ok) return await res.json();
   } catch (err) {
     console.warn('[API] Location resolution error:', err);
@@ -308,7 +328,7 @@ export async function fetchMultiHazardRisks(
   lon: number
 ): Promise<RiskAssessment[]> {
   try {
-    const res = await fetch(`${API_BASE_URL}/risk/assess/all?lat=${lat}&lon=${lon}`);
+    const res = await apiFetch(`/risk/assess/all?lat=${lat}&lon=${lon}`);
     if (res.ok) return await res.json();
   } catch (err) {
     console.warn('[API] Multi hazard fetch error:', err);
@@ -318,7 +338,7 @@ export async function fetchMultiHazardRisks(
 
 export async function synthesizeSpeech(text: string, language: string = 'hi'): Promise<Blob | null> {
   try {
-    const res = await fetch(`${API_BASE_URL}/voice/synthesize`, {
+    const res = await apiFetch('/voice/synthesize', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, language }),
@@ -331,9 +351,9 @@ export async function synthesizeSpeech(text: string, language: string = 'hi'): P
   }
 }
 
-export async function fetchVoiceStatus(): Promise<any> {
+export async function fetchVoiceStatus(): Promise<Record<string, unknown> | null> {
   try {
-    const res = await fetch(`${API_BASE_URL}/voice/status`);
+    const res = await apiFetch('/voice/status');
     if (res.ok) return await res.json();
   } catch (err) {
     console.warn('[API] Voice status fetch notice:', err);
@@ -344,12 +364,10 @@ export async function fetchVoiceStatus(): Promise<any> {
 export async function searchLocations(query: string): Promise<import('./types').LocationSearchResult[]> {
   if (!query || query.trim().length < 2) return [];
   try {
-    const res = await fetch(`${API_BASE_URL}/weather/location/search?query=${encodeURIComponent(query)}&limit=8`);
+    const res = await apiFetch(`/weather/location/search?query=${encodeURIComponent(query)}&limit=8`);
     if (res.ok) return await res.json();
   } catch (err) {
     console.warn('[API] Location search notice:', err);
   }
   return [];
 }
-
-

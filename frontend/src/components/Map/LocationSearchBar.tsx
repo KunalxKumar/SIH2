@@ -26,26 +26,29 @@ export const LocationSearchBar: React.FC<LocationSearchBarProps> = ({
 
   // Debounced search
   useEffect(() => {
-    const timer = setTimeout(async () => {
-      if (!query || query.trim().length < 2) {
-        setResults([]);
-        setIsLoading(false);
-        return;
-      }
+    const trimmed = query.trim();
+    if (trimmed.length < 2) return;
 
+    let active = true;
+    const timer = setTimeout(async () => {
       setIsLoading(true);
       try {
-        const data = await searchLocations(query.trim());
-        setResults(data);
-        setIsOpen(data.length > 0);
+        const data = await searchLocations(trimmed);
+        if (active) {
+          setResults(data);
+          setIsOpen(data.length > 0);
+        }
       } catch (err) {
         console.warn('Location search error:', err);
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     }, 300);
 
-    return () => clearTimeout(timer);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [query]);
 
   // Click outside listener
@@ -127,7 +130,12 @@ export const LocationSearchBar: React.FC<LocationSearchBarProps> = ({
           type="text"
           value={query}
           onChange={(e) => {
-            setQuery(e.target.value);
+            const val = e.target.value;
+            setQuery(val);
+            if (!val || val.trim().length < 2) {
+              setResults([]);
+              setIsLoading(false);
+            }
             setIsOpen(true);
             setSelectedIndex(-1);
           }}

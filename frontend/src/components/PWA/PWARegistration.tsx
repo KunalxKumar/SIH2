@@ -1,36 +1,53 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 import { Download, X, Share, PlusSquare, WifiOff } from 'lucide-react';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
 declare global {
   interface Window {
-    deferredPwaPrompt?: any;
+    deferredPwaPrompt?: BeforeInstallPromptEvent | null;
     weatherGptInstallPwa?: () => Promise<boolean>;
   }
 }
 
+const emptySubscribe = () => () => {};
+
 export const PWARegistration: React.FC = () => {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [, setCanInstall] = useState(false);
-  const [isOffline, setIsOffline] = useState(false);
-  const [isStandalone, setIsStandalone] = useState(false);
-  const [bannerDismissed, setBannerDismissed] = useState(true);
+  const [isOffline, setIsOffline] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return !navigator.onLine;
+  });
+  const [isStandalone] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone)
+    );
+  });
+  const [bannerDismissed, setBannerDismissed] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    try {
+      return sessionStorage.getItem('weathergpt_mobile_pwa_dismissed') === 'true';
+    } catch {
+      return true;
+    }
+  });
   const [showIosPrompt, setShowIosPrompt] = useState(false);
-  const [isIos, setIsIos] = useState(false);
+  const [isIos] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  });
 
   useEffect(() => {
-    setMounted(true);
     if (typeof window === 'undefined') return;
-
-    setIsIos(/iPhone|iPad|iPod/i.test(navigator.userAgent));
-    setIsOffline(!navigator.onLine);
-    setIsStandalone(
-      window.matchMedia('(display-mode: standalone)').matches ||
-      Boolean((window.navigator as any).standalone)
-    );
-    setBannerDismissed(sessionStorage.getItem('weathergpt_mobile_pwa_dismissed') === 'true');
 
     // 1. Service Worker Registration (Production, preview & local)
     if ('serviceWorker' in navigator) {
@@ -49,7 +66,7 @@ export const PWARegistration: React.FC = () => {
     // 2. Capture install prompt (Chromium / Android)
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
-      window.deferredPwaPrompt = e;
+      window.deferredPwaPrompt = e as BeforeInstallPromptEvent;
       setCanInstall(true);
       window.dispatchEvent(new CustomEvent('pwa-can-install', { detail: true }));
     };
@@ -236,7 +253,7 @@ export const PWARegistration: React.FC = () => {
 
             <ol style={{ margin: 0, paddingLeft: '20px', fontSize: '0.80rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
               <li style={{ marginBottom: '6px' }}>
-                Tap the <Share size={14} style={{ display: 'inline', verticalAlign: 'middle', margin: '0 2px' }} /> <strong>Share</strong> button in Safari's toolbar.
+                Tap the <Share size={14} style={{ display: 'inline', verticalAlign: 'middle', margin: '0 2px' }} /> <strong>Share</strong> button in Safari&apos;s toolbar.
               </li>
               <li style={{ marginBottom: '6px' }}>
                 Scroll down and tap <PlusSquare size={14} style={{ display: 'inline', verticalAlign: 'middle', margin: '0 2px' }} /> <strong>Add to Home Screen</strong>.

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { Inter, Archivo, IBM_Plex_Mono } from 'next/font/google';
 import 'leaflet/dist/leaflet.css';
 import '../styles/variables.css';
 import '../styles/globals.css';
@@ -8,6 +9,25 @@ import '../styles/components.css';
 import '../styles/responsive.css';
 import { Toaster } from 'sonner';
 import { PWARegistration } from '../components/PWA/PWARegistration';
+
+const inter = Inter({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-sans',
+});
+
+const archivo = Archivo({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-display',
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  weight: ['400', '500', '600'],
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-data',
+});
 
 export const metadata: Metadata = {
   title: 'WeatherGPT — Disaster Intelligence & Environmental Risk',
@@ -39,7 +59,11 @@ export default function RootLayout({
   children: ReactNode;
 }) {
   return (
-    <html lang="en" data-theme="dark">
+    <html
+      lang="en"
+      data-theme="dark"
+      className={`${inter.variable} ${archivo.variable} ${ibmPlexMono.variable}`}
+    >
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="mobile-web-app-capable" content="yes" />

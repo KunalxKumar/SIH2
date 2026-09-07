@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { AppLayout } from "../components/layout/AppLayout";
 import { LoginPage } from "../features/auth/LoginPage";
@@ -12,18 +12,17 @@ import { AIAdvisorPage } from "../features/advisor/AIAdvisorPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { useLocation } from "../hooks/useLocation";
 
-export default function App() {
-  const [mounted, setMounted] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+const emptySubscribe = () => () => {};
 
-  useEffect(() => {
-    setMounted(true);
+export default function App() {
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
     try {
-      if (localStorage.getItem("weathergpt_authenticated") === "true") {
-        setIsAuthenticated(true);
-      }
-    } catch {}
-  }, []);
+      return typeof window !== "undefined" && localStorage.getItem("weathergpt_authenticated") === "true";
+    } catch {
+      return false;
+    }
+  });
   const [active, setActive] = useState("ai");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -161,6 +160,41 @@ export default function App() {
 
     setActive(target);
   };
+
+  if (!mounted) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          minHeight: "100dvh",
+          width: "100%",
+          backgroundColor: "#080808",
+          display: "grid",
+          placeItems: "center",
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "14px" }}>
+          <div
+            style={{
+              width: "44px",
+              height: "44px",
+              borderRadius: "12px",
+              background: "linear-gradient(135deg, #0284c7, #06b6d4)",
+              boxShadow: "0 4px 16px rgba(6, 182, 212, 0.4)",
+              display: "grid",
+              placeItems: "center",
+              animation: "pulse 1.6s ease-in-out infinite",
+            }}
+          >
+            <span style={{ color: "#ffffff", fontWeight: 800, fontSize: "20px", fontFamily: "var(--font-display, sans-serif)" }}>W</span>
+          </div>
+          <span style={{ color: "var(--text-muted, #666664)", fontSize: "11px", letterSpacing: "0.1em", textTransform: "uppercase", fontFamily: "var(--font-data, monospace)" }}>
+            INITIALIZING WEATHERGPT...
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
     return (

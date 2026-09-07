@@ -1,9 +1,16 @@
 import { DistrictInfo } from './types';
 
+export const DIRECT_BACKEND_URL =
+  typeof window !== 'undefined' && window.location?.hostname
+    ? `http://${window.location.hostname}:8000/api/v1`
+    : 'http://localhost:8000/api/v1';
+
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
-  (typeof window !== 'undefined' && window.location?.hostname
-    ? `http://${window.location.hostname}:8000/api/v1`
+  (typeof window !== 'undefined'
+    ? '/api/v1'
+    : process.env.INTERNAL_BACKEND_URL
+    ? `${process.env.INTERNAL_BACKEND_URL}/api/v1`
     : 'http://localhost:8000/api/v1');
 
 export const UTTARAKHAND_DISTRICTS: DistrictInfo[] = [

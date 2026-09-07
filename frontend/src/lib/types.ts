@@ -108,10 +108,10 @@ export interface ImdWarningItem {
 
 export interface RiskMapFeature {
   type: 'Feature';
-  id?: string;
+  id?: string | number;
   geometry: {
     type: string;
-    coordinates: any;
+    coordinates: number[] | number[][] | number[][][] | number[][][][];
   };
   properties: {
     district: string;
@@ -132,19 +132,20 @@ export interface RiskMapResponse {
 
 export interface ToolCall {
   tool_name: string;
-  arguments: Record<string, any>;
+  arguments: Record<string, unknown>;
   result_summary: string;
   duration_ms: number;
 }
 
 export interface NavigationAction {
   screen: 'home' | 'risk_map' | 'alerts' | 'settings';
-  params?: Record<string, any>;
+  params?: Record<string, unknown>;
 }
 
 export interface ActionCard {
   card_type: 'weather' | 'risk' | 'map_link' | 'advisory' | 'corridor_safety' | 'alert' | string;
   title: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   content: Record<string, any>;
   action_label?: string | null;
   action_target?: string | null;

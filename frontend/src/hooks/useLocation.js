@@ -232,7 +232,16 @@ export function useLocation(initialLocation = locations.Dehradun) {
 
   // Fetch initial telemetry on startup
   useEffect(() => {
-    updateLocation(initialLocation);
+    let active = true;
+    const init = async () => {
+      if (active) {
+        await updateLocation(initialLocation);
+      }
+    };
+    init();
+    return () => {
+      active = false;
+    };
   }, [updateLocation, initialLocation]);
 
   const useCurrentLocation = useCallback(async () => {

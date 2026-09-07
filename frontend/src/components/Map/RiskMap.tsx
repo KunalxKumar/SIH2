@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { fetchRiskMapGeoJSON, fetchCorridors, fetchCorridorAssessment } from '@/lib/api';
-import { RiskMapFeature, DistrictInfo, CorridorRiskAssessment } from '@/lib/types';
+import { RiskMapFeature, DistrictInfo, CorridorRiskAssessment, Severity } from '@/lib/types';
 import { UTTARAKHAND_DISTRICTS } from '@/lib/constants';
 import {
   DETAILED_DISTRICT_BOUNDARIES,
@@ -13,7 +13,9 @@ import {
 } from '@/lib/uttarakhand_gis';
 import { DistrictDrawer } from './DistrictDrawer';
 import { CorridorDrawer } from './CorridorDrawer';
-import { LocationSearchBar } from '../Navigation/LocationSearchBar';
+import { LocationSearchBar } from './LocationSearchBar';
+import type { Layer, LeafletMouseEvent, LatLngTuple } from 'leaflet';
+import type { GeoJsonObject } from 'geojson';
 import {
   Layers,
   Flame,
@@ -28,10 +30,22 @@ import {
   Navigation,
 } from 'lucide-react';
 
+export interface MapFocusTarget {
+  hazard?: string;
+  hazard_type?: string;
+  corridor_id?: string;
+  type?: string;
+  district?: string;
+  name?: string;
+  lat?: number;
+  lon?: number;
+  [key: string]: unknown;
+}
+
 interface RiskMapProps {
   onAskAboutDistrict: (districtName: string, hazard: string) => void;
   currentDistrict?: DistrictInfo;
-  focusTarget?: any;
+  focusTarget?: MapFocusTarget | null;
 }
 
 type BasemapStyle = 'satellite' | 'topo' | 'dark' | 'osm';
@@ -42,16 +56,16 @@ export const RiskMap: React.FC<RiskMapProps> = ({
   focusTarget,
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
-  const leafletMapRef = useRef<any>(null);
+  const leafletMapRef = useRef<import('leaflet').Map | null>(null);
 
   // Layer references for dynamic updates
-  const basemapLayersRef = useRef<{ [key: string]: any[] }>({});
-  const districtLayerRef = useRef<any>(null);
-  const radarLayerRef = useRef<any>(null);
-  const shrinesLayerGroupRef = useRef<any>(null);
-  const riversLayerGroupRef = useRef<any>(null);
-  const hotspotsLayerGroupRef = useRef<any>(null);
-  const corridorsLayerGroupRef = useRef<any>(null);
+  const basemapLayersRef = useRef<{ [key: string]: Layer[] }>({});
+  const districtLayerRef = useRef<Layer | null>(null);
+  const radarLayerRef = useRef<Layer | null>(null);
+  const shrinesLayerGroupRef = useRef<import('leaflet').LayerGroup | null>(null);
+  const riversLayerGroupRef = useRef<import('leaflet').LayerGroup | null>(null);
+  const hotspotsLayerGroupRef = useRef<import('leaflet').LayerGroup | null>(null);
+  const corridorsLayerGroupRef = useRef<import('leaflet').LayerGroup | null>(null);
 
   // States
   const [activeBasemap, setActiveBasemap] = useState<BasemapStyle>('satellite');
@@ -71,6 +85,7 @@ export const RiskMap: React.FC<RiskMapProps> = ({
 
   // Selected Location from Quick-Jump
   const [selectedJumpTarget, setSelectedJumpTarget] = useState<string>('');
+  const loadAllLayersRef = useRef<() => Promise<void>>(async () => {});
 
   // 1. Initialize Leaflet Map once
   useEffect(() => {
@@ -168,7 +183,7 @@ export const RiskMap: React.FC<RiskMapProps> = ({
       }
 
       if (isMounted) {
-        await loadAllLayers();
+        await loadAllLayersRef.current();
       }
     };
 
@@ -273,10 +288,11 @@ export const RiskMap: React.FC<RiskMapProps> = ({
       });
 
       const layer = L.geoJSON(
-        { type: 'FeatureCollection', features: filteredFeatures } as any,
+        { type: 'FeatureCollection', features: filteredFeatures } as unknown as GeoJsonObject,
         {
-          style: (feature: any) => {
-            const sev = feature?.properties?.severity || 'info';
+          style: (feature) => {
+            const featProps = feature?.properties as { severity?: Severity } | undefined;
+            const sev = featProps?.severity || 'info';
             const color =
               sev === 'critical'
                 ? '#ef4444'
@@ -294,20 +310,23 @@ export const RiskMap: React.FC<RiskMapProps> = ({
               dashArray: sev === 'critical' ? undefined : '4, 4',
             };
           },
-          onEachFeature: (feature: any, geoJsonLayer: any) => {
+          onEachFeature: (feature, geoJsonLayer: Layer) => {
+            const riskFeature = feature as unknown as RiskMapFeature;
             geoJsonLayer.on({
               click: () => {
-                setSelectedFeature(feature as RiskMapFeature);
+                setSelectedFeature(riskFeature);
               },
-              mouseover: (e: any) => {
-                e.target.setStyle({ fillOpacity: 0.75, weight: 3.5 });
+              mouseover: (e: LeafletMouseEvent) => {
+                if ('setStyle' in e.target) {
+                  (e.target as Layer & { setStyle: (style: Record<string, unknown>) => void }).setStyle({ fillOpacity: 0.75, weight: 3.5 });
+                }
               },
-              mouseout: (e: any) => {
+              mouseout: (e: LeafletMouseEvent) => {
                 layer.resetStyle(e.target);
               },
             });
 
-            const p = feature.properties;
+            const p = riskFeature.properties;
             geoJsonLayer.bindTooltip(
               `<div style="padding: 4px 6px;">
                 <div style="font-weight: 800; font-size: 0.85rem; color: #ffffff;">${p.district}</div>
@@ -368,7 +387,7 @@ export const RiskMap: React.FC<RiskMapProps> = ({
               : '#10b981';
 
           // Background glow
-          const glow = L.polyline(latlngs as any, {
+          const glow = L.polyline(latlngs as LatLngTuple[], {
             color: segColor,
             weight: 9,
             opacity: 0.38,
@@ -376,7 +395,7 @@ export const RiskMap: React.FC<RiskMapProps> = ({
           glow.addTo(group);
 
           // Forefront highway line
-          const line = L.polyline(latlngs as any, {
+          const line = L.polyline(latlngs as LatLngTuple[], {
             color: segColor,
             weight: 4,
             opacity: 0.95,
@@ -674,6 +693,10 @@ export const RiskMap: React.FC<RiskMapProps> = ({
     setIsLoading(false);
   }, [loadDistrictPolygons, loadCorridors, loadShrines, loadRivers, loadHotspots, loadRadar]);
 
+  useEffect(() => {
+    loadAllLayersRef.current = loadAllLayers;
+  }, [loadAllLayers]);
+
   // Trigger layer updates when controls change
   useEffect(() => {
     loadDistrictPolygons();
@@ -704,60 +727,6 @@ export const RiskMap: React.FC<RiskMapProps> = ({
     if (!leafletMapRef.current || !currentDistrict) return;
     leafletMapRef.current.flyTo([currentDistrict.lat, currentDistrict.lon], 10, { duration: 1.2 });
   }, [currentDistrict]);
-
-  // Handle cross-navigation focusTarget from Chat / Overview / Alerts
-  useEffect(() => {
-    if (!leafletMapRef.current || !focusTarget) return;
-    const map = leafletMapRef.current;
-
-    if (focusTarget.hazard || focusTarget.hazard_type) {
-      const h = String(focusTarget.hazard || focusTarget.hazard_type).toLowerCase();
-      if (h.includes('landslide')) setHazardFilter('landslide');
-      else if (h.includes('flood')) setHazardFilter('flood');
-    }
-
-    if (focusTarget.corridor_id || focusTarget.type === 'corridor') {
-      const cId = focusTarget.corridor_id || 'badrinath_nh58';
-      handleFlyToLocation(cId);
-      fetchCorridorAssessment(cId, false)
-        .then((corr) => {
-          if (corr) setSelectedCorridor(corr);
-        })
-        .catch((e) => console.warn('Corridor fetch notice:', e));
-      return;
-    }
-
-    const distName = focusTarget.district || focusTarget.name;
-    if (distName) {
-      handleFlyToLocation(distName);
-      const distMatch = DETAILED_DISTRICT_BOUNDARIES.find(
-        (d) => d.name.toLowerCase() === distName.toLowerCase() || distName.toLowerCase().includes(d.name.toLowerCase())
-      );
-      if (distMatch) {
-        setSelectedFeature({
-          type: 'Feature',
-          properties: {
-            district: distMatch.name,
-            hazard_type: focusTarget.hazard || 'landslide',
-            probability: 0.65,
-            severity: 'watch' as any,
-            confidence: 'high' as any,
-            advisory: `GIS telemetry focused on ${distMatch.name} (${distMatch.elevation_range}). Active monitoring maintained across major water basins and transit cuttings.`,
-            elevation: distMatch.elevation_range,
-          },
-          geometry: {
-            type: 'Polygon',
-            coordinates: [distMatch.polygon],
-          },
-        });
-      }
-      return;
-    }
-
-    if (focusTarget.lat && focusTarget.lon) {
-      map.flyTo([focusTarget.lat, focusTarget.lon], 11, { duration: 1.4 });
-    }
-  }, [focusTarget]);
 
   // Handle Quick-Jump FlyTo
   const handleFlyToLocation = (targetName: string) => {
@@ -796,6 +765,64 @@ export const RiskMap: React.FC<RiskMapProps> = ({
       map.flyTo([dist.lat, dist.lon], 10, { duration: 1.4 });
     }
   };
+
+  // Handle cross-navigation focusTarget from Chat / Overview / Alerts
+  useEffect(() => {
+    if (!leafletMapRef.current || !focusTarget) return;
+    const map = leafletMapRef.current;
+
+    const animId = requestAnimationFrame(() => {
+      if (focusTarget.hazard || focusTarget.hazard_type) {
+        const h = String(focusTarget.hazard || focusTarget.hazard_type).toLowerCase();
+        if (h.includes('landslide')) setHazardFilter('landslide');
+        else if (h.includes('flood')) setHazardFilter('flood');
+      }
+
+      if (focusTarget.corridor_id || focusTarget.type === 'corridor') {
+        const cId = focusTarget.corridor_id || 'badrinath_nh58';
+        handleFlyToLocation(cId);
+        fetchCorridorAssessment(cId, false)
+          .then((corr) => {
+            if (corr) setSelectedCorridor(corr);
+          })
+          .catch((e) => console.warn('Corridor fetch notice:', e));
+        return;
+      }
+
+      const distName = focusTarget.district || focusTarget.name;
+      if (distName) {
+        handleFlyToLocation(distName);
+        const distMatch = DETAILED_DISTRICT_BOUNDARIES.find(
+          (d) => d.name.toLowerCase() === distName.toLowerCase() || distName.toLowerCase().includes(d.name.toLowerCase())
+        );
+        if (distMatch) {
+          setSelectedFeature({
+            type: 'Feature',
+            properties: {
+              district: distMatch.name,
+              hazard_type: focusTarget.hazard || 'landslide',
+              probability: 0.65,
+              severity: 'watch',
+              confidence: 'high',
+              advisory: `GIS telemetry focused on ${distMatch.name} (${distMatch.elevation_range}). Active monitoring maintained across major water basins and transit cuttings.`,
+              elevation: distMatch.elevation_range,
+            },
+            geometry: {
+              type: 'Polygon',
+              coordinates: [distMatch.polygon],
+            },
+          });
+        }
+        return;
+      }
+
+      if (focusTarget.lat && focusTarget.lon) {
+        map.flyTo([focusTarget.lat, focusTarget.lon], 11, { duration: 1.4 });
+      }
+    });
+
+    return () => cancelAnimationFrame(animId);
+  }, [focusTarget]);
 
   return (
     <div style={{ position: 'relative', width: '100%', height: 'calc(100vh - 120px)', background: '#070c14' }}>

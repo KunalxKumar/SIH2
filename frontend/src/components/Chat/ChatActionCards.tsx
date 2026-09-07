@@ -2,11 +2,11 @@
 
 import React from 'react';
 import { ActionCard } from '@/lib/types';
-import { Map, AlertTriangle, ArrowRight, ExternalLink, Route, Bell, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Map, AlertTriangle, ArrowRight, ExternalLink, Route, Bell, ShieldCheck } from 'lucide-react';
 
 interface ChatActionCardsProps {
   cards?: ActionCard[];
-  onNavigate: (screen: string, params?: any) => void;
+  onNavigate: (screen: string, params?: Record<string, unknown>) => void;
 }
 
 export const ChatActionCards: React.FC<ChatActionCardsProps> = ({

@@ -70,7 +70,26 @@ export function AIAdvisorPage({
   const [isSynthesizing, setIsSynthesizing] = useState(false);
   const isSubmittingRef = useRef(false);
   const activeAudioRef = useRef(null);
+  const activeAudioUrlRef = useRef(null);
   const messagesEndRef = useRef(null);
+
+  // Unmount cleanup to stop playing audio and release blob URLs
+  useEffect(() => {
+    return () => {
+      if (activeAudioRef.current) {
+        try {
+          activeAudioRef.current.pause();
+        } catch {}
+        activeAudioRef.current = null;
+      }
+      if (activeAudioUrlRef.current) {
+        try {
+          URL.revokeObjectURL(activeAudioUrlRef.current);
+        } catch {}
+        activeAudioUrlRef.current = null;
+      }
+    };
+  }, []);
 
   const [progressState, setProgressState] = useState({
     percent: 22,
@@ -240,19 +259,29 @@ export function AIAdvisorPage({
   }
 
   const handlePlaySpeech = async (msgId, text) => {
-    if (speakingMsgId === msgId) {
+    // Helper to cleanup active audio playback and revoke URL
+    const stopActiveAudio = () => {
       if (activeAudioRef.current) {
-        activeAudioRef.current.pause();
+        try {
+          activeAudioRef.current.pause();
+        } catch {}
         activeAudioRef.current = null;
       }
+      if (activeAudioUrlRef.current) {
+        try {
+          URL.revokeObjectURL(activeAudioUrlRef.current);
+        } catch {}
+        activeAudioUrlRef.current = null;
+      }
+    };
+
+    if (speakingMsgId === msgId) {
+      stopActiveAudio();
       setSpeakingMsgId(null);
       return;
     }
 
-    if (activeAudioRef.current) {
-      activeAudioRef.current.pause();
-      activeAudioRef.current = null;
-    }
+    stopActiveAudio();
 
     try {
       setIsSynthesizing(true);
@@ -266,23 +295,24 @@ export function AIAdvisorPage({
         return;
       }
       const audioUrl = URL.createObjectURL(audioBlob);
+      activeAudioUrlRef.current = audioUrl;
       const audio = new Audio(audioUrl);
       activeAudioRef.current = audio;
       setIsSynthesizing(false);
 
-      audio.onended = () => {
+      const cleanupEnded = () => {
         setSpeakingMsgId(null);
-        activeAudioRef.current = null;
+        stopActiveAudio();
       };
-      audio.onerror = () => {
-        setSpeakingMsgId(null);
-        activeAudioRef.current = null;
-      };
+
+      audio.onended = cleanupEnded;
+      audio.onerror = cleanupEnded;
       await audio.play();
     } catch (e) {
       console.warn("[AIAdvisor] Speech playback error:", e);
       setSpeakingMsgId(null);
       setIsSynthesizing(false);
+      stopActiveAudio();
     }
   };
 

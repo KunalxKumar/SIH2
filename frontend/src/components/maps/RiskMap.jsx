@@ -1,16 +1,14 @@
 'use client';
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import 'leaflet/dist/leaflet.css';
 import { fetchRiskMapGeoJSON } from "../../lib/api";
 
-export function RiskMap({ location, risks = [], large = false }) {
+const emptySubscribe = () => () => {};
+
+export function RiskMap({ location, risks: _risks = [], large = false }) {
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   useEffect(() => {
     if (!mounted || !mapContainerRef.current || typeof window === "undefined") return;

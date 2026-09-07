@@ -5,7 +5,7 @@
 
 :root {
   /* Typography */
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans), "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -106,8 +106,8 @@
   --sidebar-collapsed: 72px;
   --topbar-height: 56px;
   --page-max-width: 1280px;
-  --font-display: "Archivo", "Inter", sans-serif;
-  --font-data: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  --font-display: var(--font-display), "Archivo", "Inter", sans-serif;
+  --font-data: var(--font-data), "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
   --ink: var(--text);
   --ink-secondary: var(--text-secondary);
   --line: var(--border);

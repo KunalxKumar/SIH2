@@ -2,7 +2,7 @@
    WEATHERGPT — GLOBAL RESET & BASE STYLES
    ========================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
+/* Fonts loaded via Next.js next/font/google in layout.tsx for zero render-blocking requests */
 
 *, *::before, *::after {
   box-sizing: border-box;
