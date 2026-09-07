@@ -1,12 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform, NativeModules } from 'react-native';
+import detectedConfig from './detectedHost.json';
 
 let cachedWorkingHost = null;
 
 /**
  * Automatically determine the backend API host dynamically based on environment.
- * Extracts the host where Metro bundler is running (the host machine),
- * or falls back to standard emulator/web hosts. Zero hardcoded IPs.
+ * Extracts the host from Metro bundler, dynamic launcher config, or standard fallbacks.
  */
 export function getAutoDetectedHost() {
   if (cachedWorkingHost) {
@@ -33,6 +33,11 @@ export function getAutoDetectedHost() {
     }
   }
 
+  // Dynamic detected host from startup launcher
+  if (detectedConfig?.host && detectedConfig.host !== 'localhost' && !detectedConfig.host.startsWith('192.168.56.')) {
+    return detectedConfig.host;
+  }
+
   // Android Emulator fallback
   if (Platform.OS === 'android') {
     return '10.0.2.2';
@@ -54,13 +59,21 @@ export async function getApiBaseUrl() {
 /**
  * Fast concurrent host discovery:
  * If multiple possible hosts exist, races them with a tight 2s timeout.
- * Whichever responds first is cached. No 45s hangs, no hardcoded IPs.
+ * Validates saved custom URLs so stale IPs are automatically bypassed.
  */
 export async function getResponsiveBaseUrl() {
+  // 1. Check custom user setting from AsyncStorage
   try {
     const custom = await AsyncStorage.getItem('weathergpt_mobile_api_url');
     if (custom && custom.trim().length > 0) {
-      return custom.trim().replace(/\/+$/, '');
+      const cleanCustom = custom.trim().replace(/\/+$/, '');
+      // Fast 1.5s probe to check if custom URL is alive on current network
+      try {
+        const check = await fetchWithTimeout(`${cleanCustom}/weather/current?lat=30.3165&lon=78.0322`, {}, 1500);
+        if (check.ok) return cleanCustom;
+      } catch {
+        console.warn(`[Mobile API] Saved URL ${cleanCustom} unreachable, switching to dynamic auto-detection.`);
+      }
     }
   } catch {}
 
@@ -68,35 +81,39 @@ export async function getResponsiveBaseUrl() {
     return `http://${cachedWorkingHost}:8000/api/v1`;
   }
 
+  // 2. Assemble candidate hosts
   const primaryHost = getAutoDetectedHost();
+  const launcherHost = detectedConfig?.host;
   const candidates = Array.from(
     new Set([
       primaryHost,
+      launcherHost,
       Platform.OS === 'android' ? '10.0.2.2' : null,
       'localhost',
       '127.0.0.1',
     ].filter(Boolean))
   );
 
-  if (candidates.length === 1) {
-    return `http://${candidates[0]}:8000/api/v1`;
-  }
+  console.log('[Mobile API] Probing backend hosts in parallel:', candidates);
 
   try {
     const winner = await Promise.any(
       candidates.map(async (host) => {
         const testUrl = `http://${host}:8000/api/v1/weather/current?lat=30.3165&lon=78.0322`;
-        const res = await fetchWithTimeout(testUrl, {}, 2000);
+        const res = await fetchWithTimeout(testUrl, {}, 2500);
         if (res.ok) {
           cachedWorkingHost = host;
+          console.log(`[Mobile API] Connected successfully to host: ${host}`);
           return `http://${host}:8000/api/v1`;
         }
-        throw new Error(`Host ${host} unavailable`);
+        throw new Error(`Host ${host} non-ok`);
       })
     );
     return winner;
   } catch {
-    return `http://${primaryHost}:8000/api/v1`;
+    const fallback = launcherHost || primaryHost;
+    console.log(`[Mobile API] Using default fallback: http://${fallback}:8000/api/v1`);
+    return `http://${fallback}:8000/api/v1`;
   }
 }
 
@@ -299,6 +316,7 @@ export async function fetchCorridors() {
  */
 export async function sendChatMessage(request) {
   const baseUrl = await getResponsiveBaseUrl();
+  console.log(`[Mobile API] sendChatMessage calling: ${baseUrl}/chat/message`);
   try {
     const res = await fetchWithTimeout(
       `${baseUrl}/chat/message`,
@@ -310,7 +328,7 @@ export async function sendChatMessage(request) {
         },
         body: JSON.stringify(request),
       },
-      20000
+      25000
     );
 
     if (res.ok) {
@@ -318,7 +336,7 @@ export async function sendChatMessage(request) {
     }
     throw new Error(`Chat request returned HTTP ${res.status}`);
   } catch (err) {
-    console.warn('[Mobile API] sendChatMessage error:', err);
+    console.warn(`[Mobile API] sendChatMessage failed on ${baseUrl}:`, err?.message || err);
     // Invalidate cached host so next attempt initiates fresh discovery
     cachedWorkingHost = null;
     return {

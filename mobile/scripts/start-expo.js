@@ -42,11 +42,23 @@ function getActiveLanIp() {
 }
 
 const active = getActiveLanIp();
+const detectedIp = active ? active.ip : 'localhost';
 if (active) {
   console.log(`[WeatherGPT Expo Launcher] Detected active LAN interface: ${active.name} (${active.ip})`);
   process.env.REACT_NATIVE_PACKAGER_HOSTNAME = active.ip;
+  process.env.EXPO_PUBLIC_BACKEND_URL = `http://${active.ip}:8000/api/v1`;
 } else {
   console.log('[WeatherGPT Expo Launcher] Using default interface detection');
+}
+
+// Generate static detectedHost.json for seamless zero-config mobile bundling
+try {
+  const fs = require('fs');
+  const configPath = path.join(__dirname, '..', 'src', 'api', 'detectedHost.json');
+  fs.writeFileSync(configPath, JSON.stringify({ host: detectedIp, url: `http://${detectedIp}:8000/api/v1` }, null, 2));
+  console.log(`[WeatherGPT Expo Launcher] Generated src/api/detectedHost.json (target: http://${detectedIp}:8000/api/v1)`);
+} catch (e) {
+  console.warn('[WeatherGPT Expo Launcher] Notice: could not write detectedHost.json:', e.message);
 }
 
 // Locate local expo cli binary directly to avoid Windows CVE spawn EINVAL on cmd/bat
